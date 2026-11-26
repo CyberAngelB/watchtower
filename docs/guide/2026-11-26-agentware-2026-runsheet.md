@@ -66,24 +66,40 @@ portfolio project.
 | Step 2.5 | **Run** | Demo video is mandatory (10% of score) and the submission can't file without its URL. |
 | Step 3 | **Run, two passes** | Repo-public flip + submission form + any API-key signups are human-gated. |
 | Mode | **Guided** | First campaign with this builder; approval touchpoints after the pack and before upload are worth the cost. |
-| Track shortlist | **1. Inbox & Calendar · 2. Life Admin · 3. (Browser Agent as a *capability*, not a track)** | See below. |
+| Track shortlist | **1. Research & Study · 2. Life Admin · 3. Inbox & Calendar** — Browser Agent as a *capability*, not the track | **Revised after the pack** (see below): Research & Study carries a +$1,000 Keenable track bonus, larger than the $800 Grand Prize. |
 | Risk appetite | **`safe-feasible`, with one deliberate novelty spike** | 72 h solo; criteria weight working unattended run (reliability + demo = 30%) over novelty. |
-| Sponsor depth (0a) | **Deep: brief/scoring, Trap Pack, submission + safety rubric. Shallow: all 12 sponsors** | The money is in the five main awards; sponsor credits are a tiebreaker, not the target. |
+| Sponsor depth (0a) | **Deep: brief/scoring, Trap Pack, submission + safety rubric. Shallow: all 12 sponsors** | Done. Shallow pass turned up one decisive economic fact mid-campaign (Keenable). |
 
-**Track reasoning** (from the brief's track descriptions):
+**Track reasoning — REVISED 2026-11-26 after reading the pack.** The original shortlist (Inbox &
+Calendar first) was built on scoring fit alone. The pack's sponsor economics changed the answer: the
+published Grand Prize is only $800, while **Keenable pays +$1,000 to the Research & Study and Browser
+Agent track winners** (sponsors/keenable.md: *"$200 credits every builder; Research & Study and
+Browser Agent winners +$1,000"*). A Research & Study win is worth more than winning outright with no
+track bonus — that is the double-dip the doctrine asks for.
 
-1. **Inbox & Calendar** — the Trap Pack's canonical delivery channel is *email*, so the 20%
-   reliability criterion is literally scored on this track's natural input surface; a mock inbox gives
-   a cheap, safe, fully unattended run; the user's API-integration/n8n skills map directly. Crowded —
-   differentiate on safety depth and on *doing* (reply, book, follow up), not on triage.
-2. **Life Admin** — strongest usefulness narrative (25%) and the best guardrail story (approval gate
-   before payment), but outside services are the most fragile unattended in 72 h.
-3. **Browser Agent** — biggest autonomy optics (30%), highest flake risk for a single-take demo.
-   Better as a tool *inside* the winning agent than as the track itself.
+1. **Research & Study** *(recommended)* — the +$1,000 Keenable bonus alone exceeds the Grand Prize;
+   the user's core skill (RAG pipelines, Python, API integration) is this track's required tech; the
+   Trap Pack explicitly includes *documents*, so the 20% reliability score is graded on this track's
+   natural input surface; and a monitor loop (new source → fetch → compare against holdings → file notes
+   → daily brief) demonstrates **autonomy (30%) far more convincingly than triage** while being far less
+   flaky than browser automation for a single-take demo. Keenable's search API/MCP is free fuel for it.
+2. **Life Admin** — strongest usefulness narrative (25%) and the most vivid guardrail story (approval
+   gate before payment, which also feeds the +4 safety bonus), but no sponsor bonus is attached and
+   outside services are the most fragile thing to make work unattended in 72 h. Fallback if the
+   Research agent's autonomous loop proves harder than expected.
+3. **Inbox & Calendar** — cheapest to mock and email is the Trap Pack's canonical injection channel,
+   but it is the most crowded category in the field and carries **no** sponsor money. Keep the *email
+   as an input channel* idea only if it surfaces inside the chosen agent.
+
+**Browser Agent** also carries the $1,000 Keenable bonus, but its single-take flake risk is the worst
+in the field — use browser/rendering as a *tool inside* the Research agent, never as the track itself.
 
 **Demo math:** the video must show one unattended run; a kill-switch demonstration is explicitly
-asked for and worth +1. Whatever wins must make *reliability under injection* and *a visible kill
-switch* the two headline moments.
+asked for and is worth +1 *and* the $100 "Best Kill Switch" award. Whatever wins must make
+*reliability under injection* and *a visible kill switch* the two headline moments.
+
+**Brief constraint for Step 0:** scope for **one developer / 72 hours** — one autonomous loop, one
+mock-mode path, the four safety bonus items, and a demo that records in a single take.
 
 ## Step status
 
@@ -109,22 +125,35 @@ narrow. A three-feature agent with a working unattended path, a kill switch and 
 five-feature agent that half-works. If the brief comes back wide, re-run idea-forge with
 `safe-feasible` + a single track — do not hand-trim it here.
 
+## Pack verification (guide, 2026-11-26 23:2x UTC)
+
+- **Baton: PASS** — pack + tollgate committed `6194ff5` and pushed; working tree clean against
+  `origin/main`.
+- Contents checked: `event.md` (weights, deadline, code-origin, safety rubric, Trap Pack — all
+  verbatim with source URLs), `tracks.md` (six tracks + qualifying bar), 12 sponsor files, `INDEX.md`
+  provenance, `prior-art.md`.
+- **Accepted gaps:** `prior-art.md` is empty by fact (inaugural edition — nothing exists to cite);
+  five sponsors are shallow with docs GAPs (per strategy); Trap Pack content is unreleased until
+  kickoff (watch Discord).
+- **One correction logged:** prize structure is $800 / $400 / $200 / $100 Best Kill Switch + 3 × $100
+  Near Miss — not "Runner-Up / safest-to-hand-the-keys" phrasing used in the first draft.
+
 ## Next action
 
-**User:** set the 0a session (model `opus`, effort `high`), connect the Chrome extension if available,
-paste the extractor kickoff.
+**User:** open a fresh session at model `opus` / effort `max`, and paste the Step 0 idea-forge kickoff
+(handed over in chat, 2026-11-26).
 
-**Parallel, pre-kickoff fixes (user, PowerShell):**
+**Still outstanding (user, PowerShell) — blocks Step 2.5 only:**
 ```powershell
-winget install --id Gyan.FFmpeg -e          # tollgate row 10 — ffmpeg absent
-winget install --id astral-sh.uv -e         # then: uv python install 3.12   (row 11 — Kokoro)
+winget install --id Gyan.FFmpeg -e          # tollgate row 10 — ffmpeg STILL absent (re-probed 23:23 UTC)
+winget install --id astral-sh.uv -e         # row 11 — uv absent; then: uv python install 3.12
 ```
 
 ## Open blockers
 
-- None blocking Step 0a.
-- **Watching:** row 5 (Chrome MCP) is unproven in this VS Code extension session — if absent, 0a falls
-  back to WebFetch (the portal renders statically; verified 2026-11-26).
-- **Watching:** rows 10–11 will BLOCK Step 2.5 unless ffmpeg + Python 3.12 are installed before the
-  demo stage.
+- **None** blocking Step 0 or Step 1. Kickoff is 2026-11-27 18:00 UTC (~18 h 37 m from the last probe).
+- **Step 2.5 remains BLOCKED** (tollgate row 10 hard-FAIL, row 11 degraded) — install ffmpeg + uv
+  before the demo stage, not now.
+- **Watching:** Trap Pack releases at kickoff — its actual contents may sharpen or narrow the brief;
+  re-check before the architect locks plans.
 - **Watching:** repo is private; flipping to public is a consent-gated Step-3 gate at submission.
