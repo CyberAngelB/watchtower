@@ -1,0 +1,6 @@
+# secrets — never committed
+.env
+.env.*
+!.env.example
+*.key
+*.pem
