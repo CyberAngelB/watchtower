@@ -89,7 +89,7 @@ switch* the two headline moments.
 
 | Step | Seat settings | Status | Artifact | Verified |
 |---|---|---|---|---|
-| 0a resource-extractor | `opus` · high | **pending** | `docs/resources/…/` + tollgate | — |
+| 0a resource-extractor | `opus` · high | **done 2026-11-26** (commit `6194ff5`) | `docs/resources/2026-11-27-agentware/` + `docs/tollgate/2026-11-26-tollgate.md` | pushed to `CyberAngelB/agentware-2026` |
 | 0 idea-forge | `opus` · max | pending | `docs/idea-forge/*-brief.md` | — |
 | 1 architect | `opus` · xhigh | pending | spec + plans + `manifest.json` + `submission-draft.md` | — |
 | 2 orchestrator | `opus` · high | pending (window-gated) | built tasks | — |
