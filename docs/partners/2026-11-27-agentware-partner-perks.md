@@ -10,7 +10,7 @@
 
 | Partner | Perk (as announced) | Deadline / window | Redemption status |
 |---|---|---|---|
-| **Keenable** | **$200 credits** — promotional code **`AGENTWARE`** | **claim before kickoff** (2026-11-27 18:00 UTC) | `not claimed` |
+| **Keenable** | **$200 credits** — promotional code **`AGENTWARE`** | **claim before kickoff** (2026-11-27 18:00 UTC) | credits `not claimed`; **credential configured and verified live 2026-11-27** (MCP `search_web_pages` returned real results — see Gate 3 in the ledger) |
 | **Treg** | **$20 credits** — opt-in | **2026-11-28** (date as announced; no time stated) | `not claimed` |
 | **Graphify** | **Free access for three repositories** | none stated in the announcement | `not claimed` |
 | **Adaption** | **$500 credits** | none stated in the announcement | `not claimed` |
@@ -40,6 +40,9 @@ approved architecture and are not being adopted.
 ## Gate linkage
 
 - Claiming the Keenable credits and configuring credentials is **Gate 3** in
-  `docs/gates/2026-11-27-gate-ledger.md` — still **pending**, awaiting the participant's actual claim
-  plus the key in the environment (`.env`, git-ignored). Nothing is recorded as redeemed in advance.
+  `docs/gates/2026-11-27-gate-ledger.md` — now **PARTIAL**: the credential is configured in the workspace
+  MCP server and was verified live on 2026-11-27 (`initialize`, `tools/list`, and a real
+  `search_web_pages` call all succeeded). Still open: the credit grant itself (participant-run billing
+  claim, not visible to any API probe) and wiring the value to `KEENABLE_API_KEY` for the build.
+  Nothing is recorded as redeemed in advance.
 - The Treg opt-in (2026-11-28) falls inside the build window; it is not a gate and blocks nothing.

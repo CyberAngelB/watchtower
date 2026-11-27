@@ -85,6 +85,7 @@ status.json
 trace_*.jsonl
 KILL
 .env
+.mcp.json
 ```
 
 - [ ] **Step 4: Run to confirm it passes**

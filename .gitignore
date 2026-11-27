@@ -4,3 +4,4 @@
 !.env.example
 *.key
 *.pem
+.mcp.json

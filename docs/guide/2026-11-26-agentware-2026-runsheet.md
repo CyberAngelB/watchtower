@@ -121,7 +121,7 @@ mock-mode path, the four safety bonus items, and a demo that records in a single
 | 1 architect | `opus` · xhigh | **done 2026-11-27** | spec + 2 plans + `manifest.json` (25 tasks) + `submission-draft.md` | — |
 | 2 orchestrator | `opus` · high | pending (window-gated) | built tasks | — |
 | 2.5 demo-studio | `sonnet` · high | pending | demo script + `demo/` + uploaded URL | — |
-| 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | **preflight done 2026-11-27**, closing gates pending | `docs/gates/2026-11-27-gate-ledger.md` | gates 1–2 DONE (participant-confirmed 2026-11-26) · gate 3 pending (Keenable claim) · gate 4 on hold (repo private) · gates 5–6 deferred |
+| 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | **preflight done 2026-11-27**, closing gates pending | `docs/gates/2026-11-27-gate-ledger.md` | gates 1–2 DONE (participant-confirmed 2026-11-26) · gate 3 PARTIAL (Keenable credential verified live 2026-11-27; credits + env wiring open) · gate 4 on hold (repo private) · gates 5–6 deferred |
 
 ## Calendar
 
