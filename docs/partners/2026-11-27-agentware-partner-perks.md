@@ -10,7 +10,7 @@
 
 | Partner | Perk (as announced) | Deadline / window | Redemption status |
 |---|---|---|---|
-| **Keenable** | **$200 credits** — promotional code **`AGENTWARE`** | **claim before kickoff** (2026-11-27 18:00 UTC) | credits `not claimed`; **credential configured and verified live 2026-11-27** (MCP `search_web_pages` returned real results — see Gate 3 in the ledger) |
+| **Keenable** | **$200 credits** — promotional code **`AGENTWARE`** | **claim before kickoff** (2026-11-27 18:00 UTC) | **credential configured and verified live 2026-11-27** (MCP `search_web_pages` returned real results — see Gate 3 in the ledger); the **$200 grant is a separate, participant-attested billing matter** — the API probe does not verify it, and nothing here records it as redeemed |
 | **Treg** | **$20 credits** — opt-in | **2026-11-28** (date as announced; no time stated) | `not claimed` |
 | **Graphify** | **Free access for three repositories** | none stated in the announcement | `not claimed` |
 | **Adaption** | **$500 credits** | none stated in the announcement | `not claimed` |
