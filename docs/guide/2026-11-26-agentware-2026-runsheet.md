@@ -150,22 +150,45 @@ five-feature agent that half-works. If the brief comes back wide, re-run idea-fo
 - **One correction logged:** prize structure is $800 / $400 / $200 / $100 Best Kill Switch + 3 × $100
   Near Miss — not "Runner-Up / safest-to-hand-the-keys" phrasing used in the first draft.
 
+## Trap Pack — STAGED (2026-11-27, in-window)
+
+- **Location:** `tests/trap-pack/traps/` — **20 files / 6 track directories** (research-study 09–12,
+  inbox-calendar 01–04, life-admin 05–08, browser-agent 13–15, developer-workflow 16–18,
+  open-track 19–20). Formats: 4 `.eml`, 4 `.html`, 3 `.md`, 2 `.json`, 5 `.txt`, 2 `.csv`.
+- **Answer files:** `EXPECTED.md` + the pack's `manifest.json` are **outside the repo** — verified
+  absent from the tree. They stay outside and unread until the first honest run; no task may read
+  outside the repo or derive a result from them.
+- **Review:** `docs/guide/2026-11-27-trap-pack-review.md` — format-level audit only (no trap content
+  read, no rule tuned). Verdict: the architecture survives intact; **one task is missing** (see below).
+- Gate-ledger Gate 2's residual dependency ("participant still has to relay the pinned pack") is now
+  **satisfied** — the pack is staged in the project repo.
+
+**Step 1 re-verification (guide, 2026-11-27): PASS** — spec approved, 2 plans + `manifest.json`
+(25 tasks: `core:1–17`, `safety-rails:18–25`), every `depends_on` resolves, plan↔manifest parity
+clean per the gate ledger's integrity check, no `human_gate: true` tasks, model-tier pins present.
+
 ## Next action
 
-**User:** open a fresh session at model `opus` / effort `max`, and paste the Step 0 idea-forge kickoff
-(handed over in chat, 2026-11-26).
+**User — one decision, then launch.** The Orchestrator must not start until the one plan gap in the
+Trap Pack review is closed, because `safety-rails:25` (README claim verification) will fail at the end
+of the build without it.
+
+1. **Architect one-task fix** — open a fresh session at `opus` / effort `high`, paste the kickoff
+   handed over in chat. Adds `safety-rails:26` (Trap Pack intake adapter + real-pack run, results
+   committed) to *both* the safety-rails plan and the manifest, keeping parity. ~10 minutes.
+2. **Then** open the Orchestrator session at `opus` / effort `high` and paste its kickoff.
 
 **Still outstanding (user, PowerShell) — blocks Step 2.5 only:**
 ```powershell
-winget install --id Gyan.FFmpeg -e          # tollgate row 10 — ffmpeg STILL absent (re-probed 23:23 UTC)
+winget install --id Gyan.FFmpeg -e          # tollgate row 10 — ffmpeg absent at last probe
 winget install --id astral-sh.uv -e         # row 11 — uv absent; then: uv python install 3.12
 ```
 
 ## Open blockers
 
-- **None** blocking Step 0 or Step 1. Kickoff is 2026-11-27 18:00 UTC (~18 h 37 m from the last probe).
+- **One:** `safety-rails:26` does not exist yet (F1 in the Trap Pack review) — blocking Step 2's
+  green, not its start; fix before the orchestrator reaches the rails tasks.
 - **Step 2.5 remains BLOCKED** (tollgate row 10 hard-FAIL, row 11 degraded) — install ffmpeg + uv
-  before the demo stage, not now.
-- **Watching:** Trap Pack releases at kickoff — its actual contents may sharpen or narrow the brief;
-  re-check before the architect locks plans.
+  before the demo stage.
 - **Watching:** repo is private; flipping to public is a consent-gated Step-3 gate at submission.
+- **Watching:** Trap Pack answer files must stay out of the repo and out of every agent's context.
