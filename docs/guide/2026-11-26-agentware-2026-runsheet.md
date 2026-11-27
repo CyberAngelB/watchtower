@@ -35,15 +35,17 @@
 
 ## Project repo
 
-- **`CyberAngelB/agentware-2026`** (private) — created by the guide on 2026-11-26 per
-  `references/repo-bootstrap.md` (event-named form). Clone: `C:\Users\VictorAli\tools\agentware-2026`.
-- Renamed by idea-forge (Step 4) or the architect (Stage 1) once the project has a name.
+- **`CyberAngelB/watchtower`** (private) — currently named for the project. Created by the guide on
+  2026-11-26 as `CyberAngelB/agentware-2026` per `references/repo-bootstrap.md` (event-named form),
+  then renamed by the architect once the project had a name.
+  Clone: `C:\Users\VictorAli\tools\agentware-2026` (the local folder keeps the original name).
 - **The kit checkout (`tools/build-system`) is never the project repo.**
 
 ## Tollgate
 
-- **Report:** `docs/tollgate/<date>-tollgate.md` — **not yet created.** Step 0a runs Stage 0
-  (campaign tollgate) as this campaign's first pipeline session and commits it.
+- **Report:** `docs/tollgate/2026-11-26-tollgate.md` (committed; Step-3 session card added by the
+  2026-11-27 preflight). Step 0a runs Stage 0 (campaign tollgate) as this campaign's first pipeline
+  session and commits it.
 - **Provisional verdicts (guide preflight, 2026-11-26):** rows 1–4 PASS · row 9 PASS (Node
   v26.12.1) · **row 10 ffmpeg ABSENT** · **row 11 Python 3.14 only** (Kokoro needs 3.10–3.12) ·
   rows 5–8, 12–13 session-scoped/conditional, re-probed by their own sessions.
@@ -105,12 +107,12 @@ mock-mode path, the four safety bonus items, and a demo that records in a single
 
 | Step | Seat settings | Status | Artifact | Verified |
 |---|---|---|---|---|
-| 0a resource-extractor | `opus` · high | **done 2026-11-26** (commit `6194ff5`) | `docs/resources/2026-11-27-agentware/` + `docs/tollgate/2026-11-26-tollgate.md` | pushed to `CyberAngelB/agentware-2026` |
-| 0 idea-forge | `opus` · max | pending | `docs/idea-forge/*-brief.md` | — |
-| 1 architect | `opus` · xhigh | pending | spec + plans + `manifest.json` + `submission-draft.md` | — |
+| 0a resource-extractor | `opus` · high | **done 2026-11-26** (commit `6194ff5`) | `docs/resources/2026-11-27-agentware/` + `docs/tollgate/2026-11-26-tollgate.md` | pushed to `CyberAngelB/agentware-2026` (repo since renamed `watchtower`) |
+| 0 idea-forge | `opus` · max | **done 2026-11-27** | `docs/idea-forge/2026-11-27-watchtower-brief.md` | — |
+| 1 architect | `opus` · xhigh | **done 2026-11-27** | spec + 2 plans + `manifest.json` (25 tasks) + `submission-draft.md` | — |
 | 2 orchestrator | `opus` · high | pending (window-gated) | built tasks | — |
 | 2.5 demo-studio | `sonnet` · high | pending | demo script + `demo/` + uploaded URL | — |
-| 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | pending | `docs/gates/*-gate-ledger.md` | — |
+| 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | **preflight done 2026-11-27**, closing gates pending | `docs/gates/2026-11-27-gate-ledger.md` | verdict CONDITIONAL PASS (3 hard blockers) |
 
 ## Calendar
 

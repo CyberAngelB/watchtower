@@ -1866,8 +1866,6 @@ def cmd_run(args: argparse.Namespace) -> int:
     status.update(step="starting", run_id=run_id, kill_status="running")
     if cfg.source_mode == "live":
         from watchtower.sources.keenable import KeenableAdapter
-        if cfg.source_mode == "live":
-        from watchtower.sources.keenable import KeenableAdapter
         if not cfg.keenable_api_key:
             print("[watchtower] live mode requires KEENABLE_API_KEY; refusing to run blind")
             return 1
