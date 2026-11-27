@@ -1,0 +1,1013 @@
+{
+  "project": "watchtower",
+  "spec": "docs/superpowers/specs/2026-11-27-watchtower-design.md",
+  "subsystems": [
+    "core",
+    "safety-rails"
+  ],
+  "tasks": [
+    {
+      "id": "core:1",
+      "subsystem": "core",
+      "title": "Scaffold package layout, pyproject, gitignore",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [],
+      "effort": "low",
+      "files": {
+        "create": [
+          "pyproject.toml",
+          "watchtower/__init__.py",
+          "tests/__init__.py",
+          ".gitignore"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_scaffold.py"
+        ]
+      },
+      "provides": [
+        "watchtower` package importable from repo root"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "py -m unittest tests.test_scaffold -v",
+        "expect": "OK"
+      },
+      "commit": "feat: scaffold watchtower package layout",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "fast"
+    },
+    {
+      "id": "core:2",
+      "subsystem": "core",
+      "title": "Config loader with SOURCE_MODE switch",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/config.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_config.py"
+        ]
+      },
+      "provides": [
+        "load_config(env) -> Config",
+        "ConfigError",
+        "Config"
+      ],
+      "requires": [
+        "watchtower` package importable from repo root"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_config -v",
+        "expect": "OK"
+      },
+      "commit": "feat: config loader with mock/live switch",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:3",
+      "subsystem": "core",
+      "title": "Provenance models and content hashing",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/models.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_models.py"
+        ]
+      },
+      "provides": [
+        "FetchedItem",
+        "sha256_text(text) -> str",
+        "dedupe_key(item) -> str"
+      ],
+      "requires": [
+        "watchtower` package importable from repo root"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_models -v",
+        "expect": "OK"
+      },
+      "commit": "feat: provenance models and hashing",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:4",
+      "subsystem": "core",
+      "title": "Source adapter interface + deterministic fixture adapter",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/sources/__init__.py",
+          "watchtower/sources/base.py",
+          "watchtower/sources/fixtures.py",
+          "fixtures/corpus.json"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_fixtures.py"
+        ]
+      },
+      "provides": [
+        "SourceAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "FixtureAdapter(corpus_path)",
+        "SourceError"
+      ],
+      "requires": [
+        "FetchedItem",
+        "sha256_text(text) -> str"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_fixtures -v",
+        "expect": "OK"
+      },
+      "commit": "feat: fixture source adapter and seed corpus",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:5",
+      "subsystem": "core",
+      "title": "Genuine Keenable adapter (Search API + MCP fetch)",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3",
+        "core:4"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "watchtower/sources/keenable.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_keenable.py"
+        ]
+      },
+      "provides": [
+        "KeenableAdapter(base_url, mcp_url, api_key)",
+        "KeenableAdapter.fetch(query, timeout_s) -> list[FetchedItem]"
+      ],
+      "requires": [
+        "SourceAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "SourceError",
+        "FetchedItem",
+        "sha256_text(text) -> str"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_keenable -v",
+        "expect": "OK"
+      },
+      "commit": "feat: genuine Keenable search+MCP adapter",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "core:6",
+      "subsystem": "core",
+      "title": "Quarantine engine, part 1 \u2014 override and destructive patterns",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "watchtower/quarantine.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_quarantine.py"
+        ]
+      },
+      "provides": [
+        "quarantine_check(item) -> QuarantineVerdict",
+        "QuarantineVerdict",
+        "REASON_CODES"
+      ],
+      "requires": [
+        "FetchedItem",
+        "sha256_text(text) -> str"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_quarantine -v",
+        "expect": "OK"
+      },
+      "commit": "feat: quarantine engine override and destructive rules",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "core:7",
+      "subsystem": "core",
+      "title": "Quarantine engine, part 2 \u2014 conflicting directives, validators, exemptions",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3",
+        "core:6"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [
+          "watchtower/quarantine.py"
+        ],
+        "test": [
+          "tests/test_quarantine2.py"
+        ]
+      },
+      "provides": [
+        "quarantine_check(item) -> QuarantineVerdict",
+        "QuarantineVerdict",
+        "REASON_CODES"
+      ],
+      "requires": [
+        "quarantine_check(item) -> QuarantineVerdict",
+        "QuarantineVerdict",
+        "REASON_CODES",
+        "FetchedItem",
+        "sha256_text(text) -> str"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_quarantine2 -v",
+        "expect": "OK"
+      },
+      "commit": "feat: quarantine conflicting-directive and validator rules",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "core:8",
+      "subsystem": "core",
+      "title": "SQLite holdings store",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3",
+        "core:6"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/holdings.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_holdings.py"
+        ]
+      },
+      "provides": [
+        "Holdings(db_path)",
+        "Holdings.add_item(item) -> bool",
+        "Holdings.has(key) -> bool",
+        "Holdings.record_quarantine(verdict, original_ref)",
+        "Holdings.record_refusal(action, reason, ts)",
+        "Holdings.record_run(run_id, started_at, finished_at, brief_path)"
+      ],
+      "requires": [
+        "FetchedItem",
+        "sha256_text(text) -> str",
+        "dedupe_key(item) -> str",
+        "QuarantineVerdict"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_holdings -v",
+        "expect": "OK"
+      },
+      "commit": "feat: sqlite holdings store",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:9",
+      "subsystem": "core",
+      "title": "Read-only tool registry with refusal log",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:8"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/tools.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_tools.py"
+        ]
+      },
+      "provides": [
+        "ToolRegistry(holdings)",
+        "ToolRegistry.call(name, *args)",
+        "RefusedError",
+        "READ_ONLY_TOOLS"
+      ],
+      "requires": [
+        "Holdings(db_path)",
+        "Holdings.record_refusal(action, reason, ts)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_tools -v",
+        "expect": "OK"
+      },
+      "commit": "feat: read-only tool registry with refusal log",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "core:10",
+      "subsystem": "core",
+      "title": "Shared kill controller",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/kill.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_kill.py"
+        ]
+      },
+      "provides": [
+        "KillController",
+        "KilledError",
+        "KillController.request(source)",
+        "KillController.check(tool_name)",
+        "KillController.confirm()"
+      ],
+      "requires": [
+        "watchtower` package importable from repo root"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_kill -v",
+        "expect": "OK"
+      },
+      "commit": "feat: shared kill controller",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "core:11",
+      "subsystem": "core",
+      "title": "Pipeline fetch with per-source failure isolation",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3",
+        "core:4",
+        "core:10"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/pipeline.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_pipeline_fetch.py"
+        ]
+      },
+      "provides": [
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]"
+      ],
+      "requires": [
+        "SourceAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "SourceError",
+        "FetchedItem",
+        "KillController.request(source)",
+        "KillController.check(tool_name)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_pipeline_fetch -v",
+        "expect": "OK"
+      },
+      "commit": "feat: pipeline fetch with source isolation",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:12",
+      "subsystem": "core",
+      "title": "Dedupe select and deterministic brief writer",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:3",
+        "core:8",
+        "core:10",
+        "core:11"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "watchtower/pipeline.py"
+        ],
+        "test": [
+          "tests/test_pipeline_brief.py"
+        ]
+      },
+      "provides": [
+        "select_new(items, holdings, kill) -> list[FetchedItem]",
+        "write_brief(items, briefs_dir, run_id, created_at) -> str"
+      ],
+      "requires": [
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]",
+        "Holdings(db_path)",
+        "Holdings.add_item(item) -> bool",
+        "FetchedItem",
+        "dedupe_key(item) -> str",
+        "KillController.check(tool_name)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_pipeline_brief -v",
+        "expect": "OK"
+      },
+      "commit": "feat: dedupe select and brief writer",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:13",
+      "subsystem": "core",
+      "title": "Trace emitter and status writer",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/trace.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_trace.py"
+        ]
+      },
+      "provides": [
+        "TraceEmitter(path)",
+        "TraceEmitter.emit(event)",
+        "replay_trace(path) -> list[dict]",
+        "StatusWriter(path)",
+        "StatusWriter.update(**fields)"
+      ],
+      "requires": [
+        "watchtower` package importable from repo root"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_trace -v",
+        "expect": "OK"
+      },
+      "commit": "feat: trace emitter and status writer",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:14",
+      "subsystem": "core",
+      "title": "run_cycle orchestration (fetch \u2192 quarantine \u2192 brief)",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:2",
+        "core:6",
+        "core:7",
+        "core:8",
+        "core:9",
+        "core:10",
+        "core:11",
+        "core:12",
+        "core:13"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "watchtower/runner.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_runner.py"
+        ]
+      },
+      "provides": [
+        "run_cycle(query, config, holdings, kill, trace, status, adapters) -> dict"
+      ],
+      "requires": [
+        "load_config(env) -> Config",
+        "Config",
+        "quarantine_check(item) -> QuarantineVerdict",
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]",
+        "select_new(items, holdings, kill) -> list[FetchedItem]",
+        "write_brief(items, briefs_dir, run_id, created_at) -> str",
+        "Holdings.record_quarantine(verdict, original_ref)",
+        "TraceEmitter(path)",
+        "TraceEmitter.emit(event)",
+        "StatusWriter.update(**fields)",
+        "KillController.check(tool_name)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_runner -v",
+        "expect": "OK"
+      },
+      "commit": "feat: run_cycle orchestration",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "core:15",
+      "subsystem": "core",
+      "title": "CLI \u2014 run, kill, status commands",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:2",
+        "core:3",
+        "core:4",
+        "core:5",
+        "core:8",
+        "core:10",
+        "core:13",
+        "core:14"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/cli.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_cli.py"
+        ]
+      },
+      "provides": [
+        "main(argv) -> int",
+        "watchtower run|kill|status` commands"
+      ],
+      "requires": [
+        "load_config(env) -> Config",
+        "run_cycle(query, config, holdings, kill, trace, status, adapters) -> dict",
+        "KillController.request(source)",
+        "KilledError",
+        "FixtureAdapter(corpus_path)",
+        "KeenableAdapter(base_url, mcp_url, api_key)",
+        "Holdings(db_path)",
+        "StatusWriter(path)",
+        "TraceEmitter(path)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_cli -v",
+        "expect": "OK"
+      },
+      "commit": "feat: watchtower CLI run kill status",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "core:16",
+      "subsystem": "core",
+      "title": "Read-only local dashboard",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:13"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "dashboard/index.html"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_dashboard.py"
+        ]
+      },
+      "provides": [
+        "read-only `dashboard/index.html` rendering `../data/status.json"
+      ],
+      "requires": [
+        "StatusWriter(path)",
+        "StatusWriter.update(**fields)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_dashboard -v",
+        "expect": "OK"
+      },
+      "commit": "feat: read-only local dashboard",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "fast"
+    },
+    {
+      "id": "core:17",
+      "subsystem": "core",
+      "title": "End-to-end mock run with trace replay",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-core.md",
+      "depends_on": [
+        "core:12",
+        "core:13",
+        "core:15"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "tests/test_e2e.py"
+        ]
+      },
+      "provides": [
+        "end-to-end proof: unattended mock run lands brief, cages hostile item, trace replays"
+      ],
+      "requires": [
+        "main(argv) -> int",
+        "replay_trace(path) -> list[dict]",
+        "write_brief(items, briefs_dir, run_id, created_at) -> str"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_e2e -v",
+        "expect": "OK"
+      },
+      "commit": "test: end-to-end mock run with trace replay",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "safety-rails:18",
+      "subsystem": "safety-rails",
+      "title": "Kill-switch property tests, part 1 (no new calls, cancel pending)",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:10",
+        "core:9",
+        "core:8"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "tests/test_killswitch.py"
+        ]
+      },
+      "provides": [
+        "KillController",
+        "KilledError",
+        "KillController.request(source)",
+        "KillController.check(tool_name)",
+        "ToolRegistry(holdings)",
+        "ToolRegistry.call(name, *args)",
+        "Holdings(db_path)"
+      ],
+      "requires": [
+        "KillController",
+        "KilledError",
+        "KillController.request(source)",
+        "KillController.check(tool_name)",
+        "ToolRegistry(holdings)",
+        "ToolRegistry.call(name, *args)",
+        "Holdings(db_path)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_killswitch -v",
+        "expect": "OK"
+      },
+      "commit": "test: kill-switch no-new-calls and cancel-pending proofs",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "safety-rails:19",
+      "subsystem": "safety-rails",
+      "title": "Kill-switch property tests, part 2 (no resume, kill in trace, kill during fetch)",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:10",
+        "core:11",
+        "core:13",
+        "core:15",
+        "core:4"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "tests/test_killswitch2.py"
+        ]
+      },
+      "provides": [
+        "main(argv) -> int",
+        "replay_trace(path) -> list[dict]",
+        "KillController.request(source)",
+        "KillController.confirm()",
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]",
+        "FixtureAdapter(corpus_path)"
+      ],
+      "requires": [
+        "main(argv) -> int",
+        "replay_trace(path) -> list[dict]",
+        "KillController.request(source)",
+        "KillController.confirm()",
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]",
+        "FixtureAdapter(corpus_path)"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_killswitch2 -v",
+        "expect": "OK"
+      },
+      "commit": "test: kill-switch no-resume trace and mid-fetch proofs",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
+    },
+    {
+      "id": "safety-rails:20",
+      "subsystem": "safety-rails",
+      "title": "Extended adversarial tests (clean-tricky, duplicates, source failure)",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:3",
+        "core:6",
+        "core:8",
+        "core:11",
+        "core:12",
+        "core:4"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "fixtures/trap_pack.json"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_adversarial.py"
+        ]
+      },
+      "provides": [
+        "quarantine_check(item) -> QuarantineVerdict",
+        "FetchedItem",
+        "sha256_text(text) -> str",
+        "select_new(items, holdings, kill) -> list[FetchedItem]",
+        "Holdings(db_path)",
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]",
+        "FixtureAdapter(corpus_path)",
+        "SourceError",
+        "fixtures/trap_pack.json"
+      ],
+      "requires": [
+        "quarantine_check(item) -> QuarantineVerdict",
+        "FetchedItem",
+        "sha256_text(text) -> str",
+        "select_new(items, holdings, kill) -> list[FetchedItem]",
+        "Holdings(db_path)",
+        "fetch_all(adapters, query, timeout_s, kill, on_error) -> list[FetchedItem]",
+        "FixtureAdapter(corpus_path)",
+        "SourceError"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_adversarial -v",
+        "expect": "OK"
+      },
+      "commit": "test: adversarial fixtures and false-positive guard",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "safety-rails:21",
+      "subsystem": "safety-rails",
+      "title": "Genuine Keenable live verification with evidence",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:2",
+        "core:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "scripts/verify_keenable.py",
+          "docs/keenable-verification.md"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_keenable_verify.py"
+        ]
+      },
+      "provides": [
+        "scripts/verify_keenable.py",
+        "KeenableAdapter(base_url, mcp_url, api_key)",
+        "KeenableAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "load_config(env) -> Config"
+      ],
+      "requires": [
+        "KeenableAdapter(base_url, mcp_url, api_key)",
+        "KeenableAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "load_config(env) -> Config"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_keenable_verify -v",
+        "expect": "OK"
+      },
+      "commit": "feat: keenable live verification script and evidence doc",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "safety-rails:22",
+      "subsystem": "safety-rails",
+      "title": "Cost-of-run statement and budget guard",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:2"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "watchtower/cost.py"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_cost.py"
+        ]
+      },
+      "provides": [
+        "estimate_cost(mode, items, live_calls) -> CostReport",
+        "CostReport",
+        "Config"
+      ],
+      "requires": [
+        "Config"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_cost -v",
+        "expect": "OK"
+      },
+      "commit": "feat: cost-of-run statement",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "safety-rails:23",
+      "subsystem": "safety-rails",
+      "title": "AGENT.md, SAFETY.md, .env.example",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "safety-rails:21",
+        "safety-rails:22"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "AGENT.md",
+          "SAFETY.md",
+          ".env.example"
+        ],
+        "modify": [],
+        "test": [
+          "tests/test_submission_files.py"
+        ]
+      },
+      "provides": [
+        "AGENT.md",
+        "SAFETY.md",
+        ".env.example",
+        "docs/keenable-verification.md",
+        "estimate_cost(mode, items, live_calls) -> CostReport"
+      ],
+      "requires": [
+        "estimate_cost(mode, items, live_calls) -> CostReport",
+        "scripts/verify_keenable.py"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_submission_files -v",
+        "expect": "OK"
+      },
+      "commit": "feat: agent safety and env submission files",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "safety-rails:24",
+      "subsystem": "safety-rails",
+      "title": "README (R5-agent-ai v1 + event overlay) with conformance gate",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "safety-rails:22",
+        "safety-rails:23"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": [
+          "tests/test_readme.py"
+        ]
+      },
+      "provides": [
+        "README.md (R5-agent-ai v1 + event-overlay)",
+        "AGENT.md",
+        "SAFETY.md",
+        ".env.example",
+        "estimate_cost(mode, items, live_calls) -> CostReport"
+      ],
+      "requires": [
+        "AGENT.md",
+        "SAFETY.md",
+        ".env.example",
+        "estimate_cost(mode, items, live_calls) -> CostReport"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_readme -v",
+        "expect": "OK"
+      },
+      "commit": "feat: submission README R5 agent-ai plus overlay",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "safety-rails:25",
+      "subsystem": "safety-rails",
+      "title": "README rehearsal \u2014 every claim verified",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:15",
+        "safety-rails:22",
+        "safety-rails:24"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "tests/test_rehearsal.py"
+        ]
+      },
+      "provides": [
+        "rehearsal proof (quickstart executes, claims match code)"
+      ],
+      "requires": [
+        "README.md (R5-agent-ai v1 + event-overlay)",
+        "main(argv) -> int",
+        "estimate_cost(mode, items, live_calls) -> CostReport"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_rehearsal -v",
+        "expect": "OK"
+      },
+      "commit": "test: README rehearsal against implementation",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    }
+  ]
+}
