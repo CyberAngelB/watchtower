@@ -4,13 +4,14 @@
 > Discord announcement on 2026-11-27. The concierge holds no authenticated Discord session, so none
 > of this is independently verified here; the Keenable credit line is corroborated by the resource
 > pack (`docs/resources/2026-11-27-agentware/sponsors/keenable.md` — *"$200 credits every builder"*).
-> **No perk below has been claimed, redeemed or applied for.** Status is `not claimed` for all five.
+> **One claim has been made:** Keenable `AGENTWARE` — see the table. The other four remain `not
+> claimed`. Nothing anywhere is recorded as spent or redeemed through usage.
 
 ## Perks and deadlines
 
 | Partner | Perk (as announced) | Deadline / window | Redemption status |
 |---|---|---|---|
-| **Keenable** | **$200 credits** — promotional code **`AGENTWARE`** | **claim before kickoff** (2026-11-27 18:00 UTC) | **credential configured and verified live 2026-11-27** (MCP `search_web_pages` returned real results — see Gate 3 in the ledger); the **$200 grant is a separate, participant-attested billing matter** — the API probe does not verify it, and nothing here records it as redeemed |
+| **Keenable** | **$200 credits** — promotional code **`AGENTWARE`** | **claim before kickoff** (2026-11-27 18:00 UTC) | **Claimed — $200 promotional credits visible in account, participant-confirmed, 27 November 2026.** Recorded on the participant's attestation (the account balance is visible only to them); the credits are **not** marked spent or redeemed through usage. **Separate from Gate 3:** the credential verification (`initialize`, `tools/list`, live `search_web_pages` — see `docs/gates/2026-11-27-gate-ledger.md`) is API evidence and says nothing about the balance |
 | **Treg** | **$20 credits** — opt-in | **2026-11-28** (date as announced; no time stated) | `not claimed` |
 | **Graphify** | **Free access for three repositories** | none stated in the announcement | `not claimed` |
 | **Adaption** | **$500 credits** | none stated in the announcement | `not claimed` |

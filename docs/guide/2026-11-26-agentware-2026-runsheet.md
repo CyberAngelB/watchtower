@@ -54,8 +54,9 @@
 ## Partner perks (Discord announcement, relayed 2026-11-27)
 
 Full record: **`docs/partners/2026-11-27-agentware-partner-perks.md`** — relayed by the participant,
-**none claimed**. **Keenable is the highest-priority partner integration**: $200 credits, code
-`AGENTWARE`, **claim before kickoff** (it already sits on the approved live path at `core:5` /
+**Keenable claimed 2026-11-27 ($200 promotional credits visible in account, participant-confirmed);
+the other four not claimed.** **Keenable is the highest-priority partner integration**: $200 credits, code
+`AGENTWARE`, **claimed before kickoff** (it already sits on the approved live path at `core:5` /
 `safety-rails:21`, and its +$1,000 track bonus exceeds the Grand Prize). Treg $20 credits — opt in by
 **2026-11-28** (optional, not integrated). Graphify: free access for three repos. Adaption: $500
 credits. Akta.pro: first month Pro free. No new tasks, no architecture change.

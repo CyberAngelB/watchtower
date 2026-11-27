@@ -57,18 +57,18 @@
 
 1. **Keep the environment-variable design** — no `.env` parser, no architecture change. `KEENABLE_API_KEY` will be supplied through the **shell environment that launches Watchtower** during implementation.
 2. **Live MCP verification is recorded as confirmed:** authenticated `initialize`, **seven** tools listed, and a successful `search_web_pages` call returning real results. Gate 3 stays **PARTIAL** until the planned Python-side verification (`safety-rails:21`) can run after the official kickoff.
-3. **The promotional credit claim is a separate billing matter**, visible only to the participant. The API probe **does not** verify the $200 grant and is never cited as doing so.
+3. **The promotional credit claim is confirmed and is a separate billing matter:** claimed 2026-11-27 with code `AGENTWARE`, **$200 promotional credits visible in the participant's account** (participant-confirmed; the balance is visible only to them, and nothing records the credits as spent or redeemed through usage). The API probe **does not** verify the balance and is never cited as doing so.
 4. **`.mcp.json` stays in `.gitignore`**; no credential appears in any tracked file.
 5. **Held until kickoff + explicit authorisation:** no `safety-rails:21`, no Orchestrator, no product code, no public flip.
 
 ### Partner perks referenced by this ledger (announcement 2026-11-27)
 
 Recorded in full in **`docs/partners/2026-11-27-agentware-partner-perks.md`** — relayed by the
-participant from the Hackathon Raptors Discord announcement, **none confirmed as claimed**:
+participant from the Hackathon Raptors Discord announcement, **one claim now confirmed**:
 
 | Partner | Perk | Deadline | Status |
 |---|---|---|---|
-| **Keenable** | **$200 credits**, code **`AGENTWARE`** | claim **before kickoff** | not claimed — drives Gate 3 |
+| **Keenable** | **$200 credits**, code **`AGENTWARE`** | claim **before kickoff** | **Claimed — $200 promotional credits visible in account, participant-confirmed, 27 November 2026.** Attested, not independently observed (account balance is participant-side); **not** spent or redeemed through usage. Separate from Gate 3's API verification |
 | Treg | $20 credits | **2026-11-28** | not claimed — not integrated |
 | Graphify | free access, three repos | not stated | not claimed — not integrated |
 | Adaption | $500 credits | not stated | not claimed — not integrated |
@@ -94,7 +94,7 @@ product task, no manifest change, no architecture change.**
 4. **Cross-session env store not probed** (operator constraint per this run's instructions). Fallback in force: repo-root `.env` (already git-ignored) as the secret store; ledger records the env-var name only.
 5. **Email inbox unreachable** (row 7) — only affects Gate 3's OTP; user-run fallback.
 6. **Submission platform unidentified** — the pack and event page name a registration form (Tally) and a Discord, but no main-submission portal. Gate 5's tool plan is provisional until confirmed at kickoff.
-7. **Keenable credential works; env-var wiring decided, not yet present** — updated 2026-11-27. The key is live against `api.keenable.ai/mcp` (evidence in the Gate 3 row), confirmed by the participant as a real authenticated result. `KEENABLE_API_KEY` is still unset in every store the build reads (`.env` does not exist; process env and user env both lack it), so `safety-rails:21` would print `SKIP` today. **Resolved by decision, not by change:** the environment-variable design is kept as authored — no `.env` parser, no architecture change — and the key will be supplied through the shell environment that launches Watchtower when implementation runs. Consequence recorded plainly: the `cp .env.example .env` line in the submission draft/README is documentation of *names*, not a loader, so the live run must be launched from a shell that already exports the value. The **$200 credits / code `AGENTWARE`** remain a separate participant-run billing claim — the API probe says nothing about it, and nothing is recorded as redeemed.
+7. **Keenable credential works; env-var wiring decided, not yet present** — updated 2026-11-27. The key is live against `api.keenable.ai/mcp` (evidence in the Gate 3 row), confirmed by the participant as a real authenticated result. `KEENABLE_API_KEY` is still unset in every store the build reads (`.env` does not exist; process env and user env both lack it), so `safety-rails:21` would print `SKIP` today. **Resolved by decision, not by change:** the environment-variable design is kept as authored — no `.env` parser, no architecture change — and the key will be supplied through the shell environment that launches Watchtower when implementation runs. Consequence recorded plainly: the `cp .env.example .env` line in the submission draft/README is documentation of *names*, not a loader, so the live run must be launched from a shell that already exports the value. The **$200 credits / code `AGENTWARE`** were **claimed 2026-11-27** — credits visible in the participant's account, participant-confirmed; the probe says nothing about the balance and nothing is recorded as spent or redeemed through usage.
 8. **Trap Pack content unreleased until kickoff** — fixtures are synthesized from the published shape; re-check Discord before locking fixtures.
 9. ~~**Runsheet doc drift**~~ — **RESOLVED 2026-11-27.** `docs/guide/2026-11-26-agentware-2026-runsheet.md` now names the repository `CyberAngelB/watchtower` (with the original `agentware-2026` name recorded as the bootstrap history and the local clone path explained). Stale Step-status rows and the "tollgate not yet created" note were corrected in the same pass.
 
