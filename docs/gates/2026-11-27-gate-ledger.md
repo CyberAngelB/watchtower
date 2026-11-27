@@ -3,6 +3,7 @@
 **Campaign:** Watchtower · **Project repo:** `CyberAngelB/watchtower` (private)
 **Mode:** Guided (no autopilot campaign contract — consent-per-gate applies)
 **Ledger opened:** 2026-11-27 · **Pass:** PREFLIGHT (session: `sonnet` / high — no `human_gate: true` manifest task to execute)
+**Current gate state:** 1 **DONE** (participant-confirmed) · 2 **DONE** (participant-confirmed) · 3 **pending** · 4 **on hold** · 5–6 **deferred**
 **Companion:** `docs/tollgate/2026-11-26-tollgate.md` (session card rows re-probed this session)
 
 > Nothing in this ledger runs without the user's explicit "continue" for that gate.
@@ -38,19 +39,37 @@
 
 | # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | **Event registration** — confirm the builder is registered via `https://tally.so/r/zEjvlg` (Agentware site names this as the registration form; no main submission portal is named anywhere in the pack) | A | preflight | `claude-in-chrome` (unavailable this session → user-run), else `WebFetch` to confirm status | None if browser granted; else user submits the form | Low — public registration form; no payment | **BLOCKED — user-run required (2026-11-27).** Form re-verified live via `WebFetch`: title "Registration \| Agentware", free entry, teams 1–4 (solo allowed). Fields: Name\*, Entity (affiliation), Country\*, Age\*, Email\*, Discord username, Telegram, referral source\*. Confirmation email carries the Discord link. **No submission and no confirmation of prior registration is possible from this session — the concierge cannot see the inbox or drive a browser.** |
-| 2 | **Discord / Trap Pack watch** — join `discord.gg/NG7Drqm2PT`; read pinned Trap Pack release at kickoff | B | preflight | Granted browser session (unavailable); otherwise user reads pins | User pastes Trap Pack contents/pins (a code/channel the concierge cannot read) | Low — public info; affects fixture synthesis only | **BLOCKED — user-run required (2026-11-27).** `WebFetch` of `discord.gg/NG7Drqm2PT` → 301 → `discord.com/invite/NG7Drqm2PT`, which returns server name **"Hackathon Raptors"** — the invite resolves and is not obviously expired. Membership, channels and pins are unreadable without an authenticated session. Trap Pack releases at kickoff. |
-| 3 | **Keenable API key + $200 credits** (implicit provider signup) — env var `KEENABLE_API_KEY` (consumed by `core:2` config, `core:5` adapter, `safety-rails:21` verification) | A | preflight | `claude-in-chrome` (signup, CAPTCHA, OTP) + granted email inbox — **both unavailable this session**; fallback user-run | None if browser + inbox granted (CAPTCHA/OTP handled inline); otherwise user completes signup and pastes the key | Low — sponsor-scoped credits; key stored as env var / `.env`, never committed | **pending** — optional (build + judged demo need no key; `safety-rails:21` SKIPs cleanly). Without it the Keenable "genuine integration" evidence is a SKIP, weakening the track-bonus story |
+| 1 | **Event registration** — confirm the builder is registered via `https://tally.so/r/zEjvlg` (Agentware site names this as the registration form; no main submission portal is named anywhere in the pack) | A | preflight | `claude-in-chrome` (unavailable this session → user-run), else `WebFetch` to confirm status | None if browser granted; else user submits the form | Low — public registration form; no payment | **DONE — PARTICIPANT CONFIRMED (2026-11-27).** The participant states they registered **individually** on the official registration form on **2026-11-26**. Recorded as a participant-attested result: the concierge did not observe the submission, the confirmation email or any inbox, and no screenshot exists. Form itself re-verified reachable/live via `WebFetch` on 2026-11-27 ("Registration \| Agentware", free entry, teams 1–4). |
+| 2 | **Discord / Trap Pack watch** — join `discord.gg/NG7Drqm2PT`; read pinned Trap Pack release at kickoff | B | preflight | Granted browser session (unavailable); otherwise user reads pins | User pastes Trap Pack contents/pins (a code/channel the concierge cannot read) | Low — public info; affects fixture synthesis only | **DONE — PARTICIPANT CONFIRMED (2026-11-27).** The participant states they joined the official **Hackathon Raptors** Discord server on **2026-11-26**. Recorded as participant-attested: no independent channel-access verification (no authenticated Discord session this side); the invite's resolution to "Hackathon Raptors" was confirmed separately via `WebFetch`. **Residual dependency, not a gate blocker:** the **Trap Pack releases at kickoff** — the participant still has to relay the pinned content when it lands. |
+| 3 | **Keenable API key + $200 credits** (implicit provider signup) — env var `KEENABLE_API_KEY` (consumed by `core:2` config, `core:5` adapter, `safety-rails:21` verification) | A | preflight | `claude-in-chrome` (signup, CAPTCHA, OTP) + granted email inbox — **both unavailable this session**; fallback user-run | None if browser + inbox granted (CAPTCHA/OTP handled inline); otherwise user completes signup and pastes the key | Low — sponsor-scoped credits; key stored as env var / `.env`, never committed | **pending — awaiting the participant's claim (unchanged).** Announcement (2026-11-27) gives the shape: **$200 credits, promotional code `AGENTWARE`, claim before kickoff** — see `docs/partners/2026-11-27-agentware-partner-perks.md`. **Nothing is claimed or redeemed yet**; the gate closes only when the participant confirms the claim *and* `KEENABLE_API_KEY` is set in the git-ignored `.env`, then `safety-rails:21` is re-run to verify. `KEENABLE_API_KEY` is currently **unset**, so `safety-rails:21` would `SKIP` |
 
 ### Closing pass
 
 | # | Gate | Tier | Pass | Tool plan | Human moment | Risk note | Status |
 |---|---|---|---|---|---|---|---|
-| 4 | **Repo-public flip** — `gh repo edit CyberAngelB/watchtower --visibility public` | A | closing | `Bash` / `gh` (identity re-read via `gh auth status` first) | None (gate-level consent is the moment) | Medium — irreversible exposure; must follow a final secret scan (`.env`, no keys in tree) | **held by operator directive 2026-11-27: repository stays private.** **Precondition still FAILING: no OSI licence file** (repo `licenseInfo: null`, no `LICENSE` file, no manifest task creates one) — add MIT `LICENSE` before the flip is ever run |
+| 4 | **Repo-public flip** — `gh repo edit CyberAngelB/watchtower --visibility public` | A | closing | `Bash` / `gh` (identity re-read via `gh auth status` first) | None (gate-level consent is the moment) | Medium — irreversible exposure; must follow a final secret scan (`.env`, no keys in tree) | **ON HOLD by operator directive 2026-11-27 — not executed, `gh repo edit --visibility` never run, repo still `PRIVATE`.** Licence precondition now **SATISFIED**: MIT `LICENSE` added at repo root (2026, Victor Bamidele Ali). Remaining preconditions before it may ever run: a final secret scan of the tree and an explicit per-gate go |
 | 5 | **Submission form fill** — paste the completed `docs/gates/submission-draft.md` into the event form; resolve `TBD-post-build:` fields (cost line, repo URL) | A | closing | Platform unknown → `claude-in-chrome` when identified (unavailable this session → user-run); `Bash`/`Edit` to resolve draft TBDs | None for filling; platform must be identified (portal gap — confirm at kickoff via site/Discord) | Low — draft is pre-filled; no secrets | **blocked on dependencies** — (a) demo video URL from demo-studio (Step 2.5), (b) submission platform identification, (c) repo flipped public |
 | 6 | **Final Submit** — press submit on the event form | A (own consent; C if the user prefers to press it) | closing | `claude-in-chrome` (or user) | Explicit separate go; user may press it themselves | Medium — irreversible submission record | **pending** — never bundled with Gate 5 |
 
-**Recommended order:** Gate 1 → Gate 2 (now, pre-kickoff) → Gate 3 (now, optional) → *[build]* → Gate 4 (after final secret scan) → Gate 5 → Gate 6.
+**Recommended order:** ~~Gate 1 → Gate 2~~ (both done, participant-confirmed) → **Gate 3 (optional, on the participant's claim)** → *[build]* → Gate 4 (on hold) → Gate 5 → Gate 6.
+
+### Partner perks referenced by this ledger (announcement 2026-11-27)
+
+Recorded in full in **`docs/partners/2026-11-27-agentware-partner-perks.md`** — relayed by the
+participant from the Hackathon Raptors Discord announcement, **none confirmed as claimed**:
+
+| Partner | Perk | Deadline | Status |
+|---|---|---|---|
+| **Keenable** | **$200 credits**, code **`AGENTWARE`** | claim **before kickoff** | not claimed — drives Gate 3 |
+| Treg | $20 credits | **2026-11-28** | not claimed — not integrated |
+| Graphify | free access, three repos | not stated | not claimed — not integrated |
+| Adaption | $500 credits | not stated | not claimed — not integrated |
+| Akta.pro | first month Pro free | not stated | not claimed — not integrated |
+
+**Priority: Keenable is Watchtower's highest-priority partner integration** — it already sits on the
+approved architecture's live path (`core:2`, `core:5`, `safety-rails:21`) and its +$1,000 Research &
+Study bonus outweighs the $800 Grand Prize. The prioritisation is a planning record only: **no new
+product task, no manifest change, no architecture change.**
 
 ---
 
@@ -58,16 +77,16 @@
 
 ### Hard blockers
 
-1. **Tollgate row 5 FAIL — no browser MCP in this session.** Any Tier-A browser gate (1, 3, 5) cannot be executed by the concierge here. Remediation: connect the Chrome extension / `claude-in-chrome` in the session that will execute gates, or accept user-run gates (Tier B/C form). The ledger itself is unaffected. **Confirmed again 2026-11-27 on gates 1–2:** both targets were reached with `WebFetch` (form fields and server name verified), but neither gate can be *completed* — no browser to submit the Tally form, no authenticated session to read Discord channels. Both are recorded BLOCKED with user-run steps, not as passes.
+1. **Tollgate row 5 FAIL — no browser MCP in this session.** Any Tier-A browser gate cannot be executed by the concierge here. Remediation: connect the Chrome extension / `claude-in-chrome` in the session that will execute gates, or accept user-run gates (Tier B/C form). **Status 2026-11-27: no longer a blocker for anything due now** — gates 1 and 2 were closed by participant confirmation, so the only gates row 5 still governs are Gate 3 (optional, would be user-run anyway while the key is unclaimed), Gate 5 and Gate 6, all in the closing pass and all still deferred.
 2. ~~**Core plan Task 15 Python syntax error**~~ — **RESOLVED 2026-11-27.** The duplicated `if cfg.source_mode == "live":` (Task 15, Step 3 block) was removed from `docs/superpowers/plans/2026-11-27-watchtower-core.md`; `compile()` on every ```python block in both plans now passes with no defects, and plan↔manifest parity still holds byte-for-byte for all 25 tasks with every `depends_on` resolving. No dependency was affected: `core:15`'s dependents (`core:16`, `core:17`, `safety-rails:19`, `safety-rails:25`) are unchanged because only the body of `cmd_run` was corrected — no task id, file list, commit marker, effort, or gate moved. Documentation-only change, no product code.
-3. **No OSI licence file.** Event hard requirement: public repo under an OSI-approved licence (MIT/Apache-2.0 preferred). Repo reports `licenseInfo: null`; no `LICENSE` file exists and no manifest task creates one (`safety-rails:24` only adds a "## License" README heading). Remediation: add `LICENSE` (MIT) pre-kickoff — it is a legal/document artifact, not product code.
+3. ~~**No OSI licence file**~~ — **RESOLVED 2026-11-27.** Standard MIT `LICENSE` added at the repo root, copyright 2026 Victor Bamidele Ali; text verified complete against the canonical MIT body (licence grant, copyright-notice condition, warranty disclaimer, liability clause) and formatted as plain UTF-8 text. Event hard requirement (public repo under an OSI licence) is now satisfiable whenever Gate 4 is authorised; the flip itself remains on hold.
 
 ### Degraded conditions (documented fallbacks)
 
 4. **Cross-session env store not probed** (operator constraint per this run's instructions). Fallback in force: repo-root `.env` (already git-ignored) as the secret store; ledger records the env-var name only.
 5. **Email inbox unreachable** (row 7) — only affects Gate 3's OTP; user-run fallback.
 6. **Submission platform unidentified** — the pack and event page name a registration form (Tally) and a Discord, but no main-submission portal. Gate 5's tool plan is provisional until confirmed at kickoff.
-7. **Keenable key absent** (`KEENABLE_API_KEY` unset) — optional; Task 21 degrades to `SKIP` with no live evidence.
+7. **Keenable key absent** (`KEENABLE_API_KEY` unset) — optional; Task 21 degrades to `SKIP` with no live evidence. The **$200 credits / code `AGENTWARE`** announced on 2026-11-27 shorten the path to closing it, but the claim is still the participant's: until they confirm the claim and set the key, Gate 3 stays `pending` and nothing is recorded as redeemed.
 8. **Trap Pack content unreleased until kickoff** — fixtures are synthesized from the published shape; re-check Discord before locking fixtures.
 9. ~~**Runsheet doc drift**~~ — **RESOLVED 2026-11-27.** `docs/guide/2026-11-26-agentware-2026-runsheet.md` now names the repository `CyberAngelB/watchtower` (with the original `agentware-2026` name recorded as the bootstrap history and the local clone path explained). Stale Step-status rows and the "tollgate not yet created" note were corrected in the same pass.
 

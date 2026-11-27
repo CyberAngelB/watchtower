@@ -51,6 +51,15 @@
   rows 5–8, 12–13 session-scoped/conditional, re-probed by their own sessions.
   **→ 2.5 is provisionally BLOCKED on rows 10–11; fix before the demo stage, not now.**
 
+## Partner perks (Discord announcement, relayed 2026-11-27)
+
+Full record: **`docs/partners/2026-11-27-agentware-partner-perks.md`** — relayed by the participant,
+**none claimed**. **Keenable is the highest-priority partner integration**: $200 credits, code
+`AGENTWARE`, **claim before kickoff** (it already sits on the approved live path at `core:5` /
+`safety-rails:21`, and its +$1,000 track bonus exceeds the Grand Prize). Treg $20 credits — opt in by
+**2026-11-28** (optional, not integrated). Graphify: free access for three repos. Adaption: $500
+credits. Akta.pro: first month Pro free. No new tasks, no architecture change.
+
 ## Goal
 
 Build a competitive **autonomous AI agent** that solves a real-world problem, demonstrates reliable
@@ -112,7 +121,7 @@ mock-mode path, the four safety bonus items, and a demo that records in a single
 | 1 architect | `opus` · xhigh | **done 2026-11-27** | spec + 2 plans + `manifest.json` (25 tasks) + `submission-draft.md` | — |
 | 2 orchestrator | `opus` · high | pending (window-gated) | built tasks | — |
 | 2.5 demo-studio | `sonnet` · high | pending | demo script + `demo/` + uploaded URL | — |
-| 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | **preflight done 2026-11-27**, closing gates pending | `docs/gates/2026-11-27-gate-ledger.md` | verdict CONDITIONAL PASS (3 hard blockers) |
+| 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | **preflight done 2026-11-27**, closing gates pending | `docs/gates/2026-11-27-gate-ledger.md` | gates 1–2 DONE (participant-confirmed 2026-11-26) · gate 3 pending (Keenable claim) · gate 4 on hold (repo private) · gates 5–6 deferred |
 
 ## Calendar
 
