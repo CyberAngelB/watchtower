@@ -14,6 +14,7 @@ from watchtower.holdings import Holdings
 from watchtower.kill import KillController
 from watchtower.runner import run_cycle
 from watchtower.sources.fixtures import FixtureAdapter
+from watchtower.sources.trap_pack import TrapPackAdapter
 from watchtower.trace import StatusWriter, TraceEmitter
 
 KILL_FILENAME = "KILL"
@@ -63,7 +64,9 @@ def cmd_run(args: argparse.Namespace) -> int:
                 print("[watchtower] live mode requires KEENABLE_API_KEY; refusing to run blind")
                 return 1
             adapters = [KeenableAdapter(cfg.keenable_api_base, cfg.keenable_mcp_url,
-                                        cfg.keenable_api_key)]
+                                                                    cfg.keenable_api_key)]
+        elif cfg.source_mode == "trap-pack":
+            adapters = [TrapPackAdapter(args.source_dir or cfg.source_dir)]
         else:
             adapters = [FixtureAdapter(args.corpus)]
         print(f"[watchtower] {run_id} starting in {cfg.source_mode} mode")
@@ -74,7 +77,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             state = "killed" if isinstance(exc, KilledError) else "error"
             trace.emit({"step": "run_aborted", "state": state, "error": str(exc)})
             status.update(step="aborted", kill_status="killed" if kill.requested else "error",
-                          errors=status.state["errors"] + [str(exc)])
+                                        errors=status.state["errors"] + [str(exc)])
             print(f"[watchtower] {run_id} aborted ({state}): {exc}")
             return 3 if isinstance(exc, KilledError) else 1
         kill_source = _kill_requested(data_dir)
@@ -85,7 +88,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             trace.emit({"step": "kill", "kill_state": "confirmed", "source": kill.source})
             status.update(kill_status="killed")
         print(f"[watchtower] {run_id} done: brief={summary['brief_path']} "
-              f"items={summary['brief_items']} quarantined={summary['quarantined']}")
+                    f"items={summary['brief_items']} quarantined={summary['quarantined']}")
         return 0
     finally:
         db.close()
@@ -119,6 +122,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--data-dir", default=None)
     run_p.add_argument("--briefs-dir", default=None)
     run_p.add_argument("--corpus", default="fixtures/corpus.json")
+    run_p.add_argument("--source-dir", default=None)
     run_p.set_defaults(func=cmd_run)
     kill_p = sub.add_parser("kill", help="stop everything immediately, mid-run")
     kill_p.add_argument("--data-dir", default=None)

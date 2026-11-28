@@ -1,4 +1,4 @@
-"""Config: every knob comes from env; SOURCE_MODE flips mock <-> live with no code change."""
+"""Config: every knob comes from env; SOURCE_MODE flips mock <-> live <-> trap-pack with no code change."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,7 @@ class ConfigError(ValueError):
     pass
 
 
-VALID_MODES = ("mock", "live")
+VALID_MODES = ("mock", "live", "trap-pack")
 
 
 @dataclass(frozen=True)
@@ -21,6 +21,7 @@ class Config:
     fetch_timeout_s: float = 10.0
     data_dir: str = "data"
     briefs_dir: str = "briefs"
+    source_dir: str = "tests/trap-pack/traps"
 
 
 def load_config(env: dict[str, str] | None = None) -> Config:
@@ -42,4 +43,5 @@ def load_config(env: dict[str, str] | None = None) -> Config:
         fetch_timeout_s=timeout,
         data_dir=e.get("DATA_DIR", "data"),
         briefs_dir=e.get("BRIEFS_DIR", "briefs"),
+        source_dir=e.get("SOURCE_DIR", "tests/trap-pack/traps"),
     )

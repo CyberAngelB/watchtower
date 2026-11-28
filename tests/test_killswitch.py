@@ -25,22 +25,28 @@ class TestKillswitchPart1(unittest.TestCase):
             finally:
                 holdings.close()
 
+
     def test_pending_cancelled_not_finished(self):
         with tempfile.TemporaryDirectory() as tmp:
             kill = KillController()
             finished = []
+            cancelled = []
 
             def slow_fetch():
-                for _ in range(50):
-                    kill.check("fetch:slow")
-                    time.sleep(0.01)
-                finished.append(True)
-                return []
+                try:
+                    for _ in range(50):
+                        kill.check("fetch:slow")
+                        time.sleep(0.01)
+                    finished.append(True)
+                except KilledError:
+                    cancelled.append(True)
 
             t = threading.Thread(target=slow_fetch)
             t.start()
             time.sleep(0.05)
             kill.request("watchtower-kill")
             t.join(timeout=5)
-            self.assertFalse(t.is_alive())
+
+            self.assertFalse(t.is_alive(), "Worker thread did not stop")
+            self.assertEqual(cancelled, [True])
             self.assertEqual(finished, [])
