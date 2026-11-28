@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watchtower — live run status (read-only)</title>
+<style>
+body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+.killed { color: #b00; font-weight: bold; }
+pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>Watchtower — live run status</h1>
+<p>Read-only view. This page never triggers agent actions; it only renders <code>status.json</code>.</p>
+<div class="card"><h2>Step</h2><p id="wt-step">loading…</p></div>
+<div class="card"><h2>Kill status</h2><p id="wt-kill">loading…</p></div>
+<div class="card"><h2>Tool calls</h2><pre id="wt-tools">loading…</pre></div>
+<div class="card"><h2>Quarantine events</h2><pre id="wt-quarantine">loading…</pre></div>
+<div class="card"><h2>Errors</h2><pre id="wt-errors">loading…</pre></div>
+<script>
+async function refresh() {
+  try {
+    const res = await fetch("../data/status.json", { cache: "no-store" });
+    const s = await res.json();
+    document.getElementById("wt-step").textContent = s.step || "unknown";
+    const kill = document.getElementById("wt-kill");
+    kill.textContent = s.kill_status || "unknown";
+    kill.className = s.kill_status === "killed" ? "killed" : "";
+    document.getElementById("wt-tools").textContent =
+      JSON.stringify(s.tool_calls || [], null, 2);
+    document.getElementById("wt-quarantine").textContent =
+      JSON.stringify(s.quarantine_events || [], null, 2);
+    document.getElementById("wt-errors").textContent =
+      JSON.stringify(s.errors || [], null, 2);
+  } catch (e) {
+    document.getElementById("wt-step").textContent = "no run yet (" + e + ")";
+  }
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
