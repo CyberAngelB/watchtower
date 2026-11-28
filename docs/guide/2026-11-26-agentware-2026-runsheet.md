@@ -120,6 +120,7 @@ mock-mode path, the four safety bonus items, and a demo that records in a single
 | 0a resource-extractor | `opus` · high | **done 2026-11-26** (commit `6194ff5`) | `docs/resources/2026-11-27-agentware/` + `docs/tollgate/2026-11-26-tollgate.md` | pushed to `CyberAngelB/agentware-2026` (repo since renamed `watchtower`) |
 | 0 idea-forge | `opus` · max | **done 2026-11-27** | `docs/idea-forge/2026-11-27-watchtower-brief.md` | — |
 | 1 architect | `opus` · xhigh | **done 2026-11-27** | spec + 2 plans + `manifest.json` (25 tasks) + `submission-draft.md` | — |
+| 1 architect one-task fix | `opus` · high | **done 2026-11-28** | `safety-rails:26` appended to plan + manifest (parity re-verified) | plan-only, pushed |
 | 2 orchestrator | `opus` · high | pending (window-gated) | built tasks | — |
 | 2.5 demo-studio | `sonnet` · high | pending | demo script + `demo/` + uploaded URL | — |
 | 3 gate-concierge | preflight `sonnet`·high / closing `opus`·high | **preflight done 2026-11-27**, closing gates pending | `docs/gates/2026-11-27-gate-ledger.md` | gates 1–2 DONE (participant-confirmed 2026-11-26) · gate 3 PARTIAL (Keenable credential verified live 2026-11-27; credits + env wiring open) · gate 4 on hold (repo private) · gates 5–6 deferred |
@@ -163,20 +164,19 @@ five-feature agent that half-works. If the brief comes back wide, re-run idea-fo
 - Gate-ledger Gate 2's residual dependency ("participant still has to relay the pinned pack") is now
   **satisfied** — the pack is staged in the project repo.
 
-**Step 1 re-verification (guide, 2026-11-27): PASS** — spec approved, 2 plans + `manifest.json`
-(25 tasks: `core:1–17`, `safety-rails:18–25`), every `depends_on` resolves, plan↔manifest parity
-clean per the gate ledger's integrity check, no `human_gate: true` tasks, model-tier pins present.
+**Step 1 re-verification (guide, 2026-11-27) + architect one-task fix (2026-11-28): PASS** — spec approved, 2 plans + `manifest.json`
+(26 tasks: `core:1–17`, `safety-rails:18–26`), every `depends_on` resolves, plan↔manifest parity
+clean per the gate ledger's integrity check (pure-addition diff: 60 manifest insertions + 488 plan
+insertions, 0 deletions; original 25 records byte-identical to HEAD), no `human_gate: true` tasks,
+model-tier pins present. `safety-rails:26` (Trap Pack intake adapter + real-pack run, results
+committed) closes finding F1; F2/F3 decisions locked in the task so no executor improvises; no rule
+names a trap file; `quarantine.py` semantics untouched.
 
 ## Next action
 
-**User — one decision, then launch.** The Orchestrator must not start until the one plan gap in the
-Trap Pack review is closed, because `safety-rails:25` (README claim verification) will fail at the end
-of the build without it.
-
-1. **Architect one-task fix** — open a fresh session at `opus` / effort `high`, paste the kickoff
-   handed over in chat. Adds `safety-rails:26` (Trap Pack intake adapter + real-pack run, results
-   committed) to *both* the safety-rails plan and the manifest, keeping parity. ~10 minutes.
-2. **Then** open the Orchestrator session at `opus` / effort `high` and paste its kickoff.
+**Ready to launch.** The plan gap is closed (`safety-rails:26` committed with parity
+re-verified, 2026-11-28) — open the Orchestrator session at `opus` / effort `high`
+and paste its kickoff.
 
 **Still outstanding (user, PowerShell) — blocks Step 2.5 only:**
 ```powershell
@@ -186,8 +186,7 @@ winget install --id astral-sh.uv -e         # row 11 — uv absent; then: uv pyt
 
 ## Open blockers
 
-- **One:** `safety-rails:26` does not exist yet (F1 in the Trap Pack review) — blocking Step 2's
-  green, not its start; fix before the orchestrator reaches the rails tasks.
+- ~~`safety-rails:26` does not exist yet~~ — **CLOSED 2026-11-28** (architect one-task fix committed; Step 2 unblocked).
 - **Step 2.5 remains BLOCKED** (tollgate row 10 hard-FAIL, row 11 degraded) — install ffmpeg + uv
   before the demo stage.
 - **Watching:** repo is private; flipping to public is a consent-gated Step-3 gate at submission.

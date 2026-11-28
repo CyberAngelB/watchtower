@@ -7,7 +7,7 @@
 **Companion:** `docs/tollgate/2026-11-26-tollgate.md` (session card rows re-probed this session)
 
 > Nothing in this ledger runs without the user's explicit "continue" for that gate.
-> Declared manifest gates: **none** — all 25 manifest tasks carry `human_gate: false`.
+> Declared manifest gates: **none** — all 26 manifest tasks carry `human_gate: false`.
 > Every gate below is an **implicit campaign gate** derived from the spec, plans, resource pack, and runsheet.
 
 ---
@@ -107,11 +107,12 @@ product task, no manifest change, no architecture change.**
 
 ---
 
-## Manifest integrity (verified 2026-11-27)
+## Manifest integrity (verified 2026-11-27; task 26 appended 2026-11-28)
 
 - `docs/superpowers/manifest.json` parses; project `watchtower`; spec path exists.
-- 25 tasks (`core:1–17`, `safety-rails:18–25`); ids unique; every `depends_on` resolves; both plan files present.
-- Plan↔manifest parity: `effort`, `model_tier`, `commit`, `files`, `gate` match byte-for-byte for **all 25 tasks** — no drift.
+- 26 tasks (`core:1–17`, `safety-rails:18–26`); ids unique; every `depends_on` resolves; both plan files present.
+- Plan↔manifest parity: `effort`, `model_tier`, `commit`, `files`, `gate` match byte-for-byte for **all 26 tasks** — no drift. The 2026-11-28 diff is pure addition (60 insertions, 0 deletions): only the `safety-rails:26` entry; the original 25 records are byte-identical to HEAD.
+- `safety-rails:26` (Trap Pack intake adapter + real-pack run, results committed): `effort: high`, `model_tier: top`; all 9 `requires` matched verbatim in direct deps (`core:2/3/4/6/7/15`); `watchtower/quarantine.py` untouched (new reason strings live in the adapter layer only); no new runtime (stdlib only), so the tollgate Stack requirements are unchanged.
 - `human_gate`: **none** — the orchestrator can run every task autonomously. No `gate_profile` needed.
 - Model-tier pins: every tier-`top` task is high-effort/security-sensitive as authored; pin rule satisfied.
 

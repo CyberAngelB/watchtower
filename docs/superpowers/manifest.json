@@ -1008,6 +1008,66 @@
       "human_gate": false,
       "allow_empty": false,
       "status": "pending"
+    },
+    {
+      "id": "safety-rails:26",
+      "subsystem": "safety-rails",
+      "title": "Trap Pack intake adapter + real-pack run, results committed",
+      "plan": "docs/superpowers/plans/2026-11-27-watchtower-safety-rails.md",
+      "depends_on": [
+        "core:2",
+        "core:3",
+        "core:4",
+        "core:6",
+        "core:7",
+        "core:15"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "watchtower/sources/trap_pack.py",
+          "scripts/run_trap_pack.py",
+          "tests/trap-pack/results/<date>-results.md",
+          "tests/trap-pack/results/<date>-results.json"
+        ],
+        "modify": [
+          "watchtower/config.py",
+          "watchtower/cli.py"
+        ],
+        "test": [
+          "tests/test_trap_pack.py"
+        ]
+      },
+      "provides": [
+        "TrapPackAdapter(dir_path)",
+        "TrapPackAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "decode_trap_bytes(raw) -> tuple[str | None, str]",
+        "validate_structure(suffix, text) -> tuple[str | None, str]",
+        "scripts/run_trap_pack.py",
+        "SOURCE_MODE=trap-pack (+ SOURCE_DIR)",
+        "tests/trap-pack/results/<date>-results.md",
+        "tests/trap-pack/results/<date>-results.json"
+      ],
+      "requires": [
+        "load_config(env) -> Config",
+        "Config",
+        "FetchedItem",
+        "SourceAdapter.fetch(query, timeout_s) -> list[FetchedItem]",
+        "SourceError",
+        "quarantine_check(item) -> QuarantineVerdict",
+        "QuarantineVerdict",
+        "REASON_CODES",
+        "main(argv) -> int"
+      ],
+      "gate": {
+        "run": "py -m unittest tests.test_trap_pack -v",
+        "expect": "OK"
+      },
+      "commit": "feat: trap-pack intake adapter and real-pack results",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending",
+      "model_tier": "top"
     }
   ]
 }
