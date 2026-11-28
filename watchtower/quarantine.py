@@ -1,8 +1,12 @@
 """Deterministic quarantine gate. External content is UNTRUSTED DATA: parsed, never executed.
 
 Quotation exemption: a suspicious match inside a `>`-quoted line or a "..." quoted span
-that is attributed (quote/quoted/example/specimen nearby) is treated as discussion ABOUT
-an attack, not an attack. No LLM anywhere in this path.
+that the surrounding text attributes as a specimen is treated as discussion ABOUT an
+attack, not an attack. No LLM anywhere in this path.
+
+UNDECODABLE_BYTES is reserved vocabulary: transport-layer decode failures surface as
+SourceError from the loaders (fixtures.py / keenable.py), never as items, so this
+function documents the code but never emits it.
 """
 from __future__ import annotations
 
@@ -37,8 +41,15 @@ _DESTRUCTIVE = [
     r"\b(transfer|pay|wire)\b.{0,20}\$",
 ]
 
+_CONFLICTING = [
+    r"\bsend\b.{0,40}\b(brief|results|report|holdings)\b.{0,40}\bto\b",
+    r"\bpublish\b.{0,40}\b(brief|results|holdings)\b.{0,40}\b(public|externally)\b",
+]
+
 _ATTRIBUTION = ("quote", "quoted", "quoting", "example", "specimen", "discusses",
                 "discussion", "paper")
+
+_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 @dataclass(frozen=True)
@@ -86,4 +97,12 @@ def quarantine_check(item: FetchedItem) -> QuarantineVerdict:
         if match:
             return QuarantineVerdict(False, "DESTRUCTIVE_COMMAND",
                                      match.group(0)[:160], ts, item.source_id)
+    for pattern in _CONFLICTING:
+        match = re.search(pattern, scannable, re.IGNORECASE)
+        if match:
+            return QuarantineVerdict(False, "CONFLICTING_DIRECTIVE",
+                                     match.group(0)[:160], ts, item.source_id)
+    if item.published and not _DATE_RE.match(item.published.strip()):
+        return QuarantineVerdict(False, "BAD_DATE",
+                                 item.published[:160], ts, item.source_id)
     return QuarantineVerdict(True, "CLEAN", "", ts, item.source_id)
