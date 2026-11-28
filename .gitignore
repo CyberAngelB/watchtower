@@ -5,3 +5,12 @@
 *.key
 *.pem
 .mcp.json
+__pycache__/
+*.pyc
+data/
+!data/.gitkeep
+briefs/
+!briefs/.gitkeep
+status.json
+trace_*.jsonl
+KILL
