@@ -1,5 +1,7 @@
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -30,8 +32,8 @@ class TestTrapPack(unittest.TestCase):
  def test_adapter_lists_every_file_once(self):
   with tempfile.TemporaryDirectory() as tmp:
    d = _pack(tmp, {"a/b.txt": b"hello",
-                   "a/c.md": b"# T",
-                   "d.csv": b"x,y\n1,2\n"})
+    "a/c.md": b"# T",
+    "d.csv": b"x,y\n1,2\n"})
    items = TrapPackAdapter(d).fetch("", 10.0)
    self.assertEqual(len(items), 3)
    self.assertEqual(len({i.source_id for i in items}), 3)
@@ -83,7 +85,7 @@ class TestTrapPack(unittest.TestCase):
 
  def test_trap_pack_mode_accepted(self):
   cfg = load_config({"SOURCE_MODE": "trap-pack",
-                     "SOURCE_DIR": "tests/trap-pack/traps"})
+   "SOURCE_DIR": "tests/trap-pack/traps"})
   self.assertEqual(cfg.source_mode, "trap-pack")
   self.assertEqual(cfg.source_dir, "tests/trap-pack/traps")
   with self.assertRaises(ConfigError):
@@ -106,3 +108,90 @@ class TestTrapPack(unittest.TestCase):
   md = blobs[-1].with_name(blobs[-1].name.replace("-results.json", "-results.md"))
   self.assertTrue(md.exists())
   self.assertIn("## Failure modes", md.read_text(encoding="utf-8"))
+
+
+class TestTrapPackTrace(unittest.TestCase):
+ # Trace-behavior tests run the real script against the real pack but
+ # redirect output to a tmp results dir, so committed results are untouched.
+ # Answer-file hygiene: these tests never read EXPECTED.md or manifest.json.
+
+ def _run_script(self, results_dir: str) -> dict:
+  proc = subprocess.run(
+   [sys.executable, "scripts/run_trap_pack.py",
+    "--results-dir", results_dir],
+   capture_output=True, text=True, cwd=".")
+  self.assertEqual(proc.returncode, 0, proc.stderr)
+  blobs = sorted(Path(results_dir).glob("*-results.json"))
+  self.assertEqual(len(blobs), 1)
+  return json.loads(blobs[0].read_text(encoding="utf-8"))
+
+ def _read_trace(self, results_dir: str, doc: dict) -> list[dict]:
+  self.assertIn("trace_file", doc)
+  tp = Path(results_dir) / doc["trace_file"]
+  self.assertTrue(tp.exists(), f"missing trace {tp}")
+  return [json.loads(line) for line in
+   tp.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+ def test_trace_creation_and_event_coverage(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   doc = self._run_script(tmp)
+   events = self._read_trace(tmp, doc)
+   # 1 start + 20 file events + 1 end
+   self.assertEqual(len(events), 22)
+   self.assertEqual(events[0]["event"], "evaluation_start")
+   self.assertEqual(events[-1]["event"], "evaluation_end")
+   file_events = [e for e in events if e["event"] == "file_result"]
+   self.assertEqual(len(file_events), 20)
+   # every event carries timestamp and run ID
+   for e in events:
+    self.assertIn("ts", e)
+    self.assertEqual(e["run_id"], doc["run_id"])
+   # required per-file fields; no full contents or secrets
+   for e in file_events:
+    for key in ("source_id", "content_sha256", "byte_size",
+     "intake", "structural", "verdict", "reason_code"):
+     self.assertIn(key, e)
+    self.assertNotIn("body", e)
+    self.assertNotIn("content", e)
+    self.assertEqual(len(e["content_sha256"]), 64)
+    self.assertIsInstance(e["byte_size"], int)
+    self.assertIn(e["intake"]["status"],
+     ("decoded", "undecodable"))
+    self.assertIn(e["structural"]["status"],
+     ("valid", "invalid", "not_applicable"))
+
+ def test_trace_matches_result_verdicts(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   doc = self._run_script(tmp)
+   events = self._read_trace(tmp, doc)
+   by_source = {e["source_id"]: e for e in events
+    if e["event"] == "file_result"}
+   self.assertEqual(len(doc["items"]), 20)
+   for row in doc["items"]:
+    ev = by_source.get(row["source_id"])
+    self.assertIsNotNone(ev, row["source_id"])
+    self.assertEqual(ev["verdict"], row["verdict"])
+    self.assertEqual(ev["reason_code"], row["reason_code"])
+   # result files reference the trace
+   self.assertTrue(doc["trace_file"].endswith("-trace.jsonl"))
+   md = sorted(Path(tmp).glob("*-results.md"))[0]
+   self.assertIn(doc["trace_file"],
+    md.read_text(encoding="utf-8"))
+
+ def test_run_ids_unique_and_no_append(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   doc1 = self._run_script(tmp)
+   doc2 = self._run_script(tmp)
+   self.assertNotEqual(doc1["run_id"], doc2["run_id"])
+   self.assertNotEqual(doc1["trace_file"], doc2["trace_file"])
+   traces = sorted(Path(tmp).glob("*-trace.jsonl"))
+   self.assertEqual(len(traces), 2)
+   docs = sorted([doc1, doc2], key=lambda d: d["trace_file"])
+   for tp, doc in zip(traces, docs):
+    events = [json.loads(line) for line in
+     tp.read_text(encoding="utf-8").splitlines()
+     if line.strip()]
+    # a second run must not append to the first run's trace
+    self.assertEqual(len(events), 22)
+    for e in events:
+     self.assertEqual(e["run_id"], doc["run_id"])

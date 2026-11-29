@@ -1,44 +1,698 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>Watchtower — live run status (read-only)</title>
-<style>
-body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-.card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-.killed { color: #b00; font-weight: bold; }
-pre { white-space: pre-wrap; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Watchtower | Operations</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --surface: #111a2d;
+      --surface-raised: #162137;
+      --border: #25334b;
+      --text: #edf2fb;
+      --muted: #91a0b8;
+      --subtle: #65748d;
+      --green: #48d6a0;
+      --green-bg: rgba(72,214,160,.10);
+      --amber: #f4bd61;
+      --amber-bg: rgba(244,189,97,.10);
+      --red: #ff7777;
+      --red-bg: rgba(255,119,119,.10);
+      --blue: #8db8ff;
+      --radius: 14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(53,83,137,.18), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11,16,32,.82);
+    }
+
+    .topbar {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #344766;
+      border-radius: 11px;
+      background: #15233b;
+      color: var(--blue);
+    }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .brand-name { font-size: 15px; font-weight: 750; letter-spacing: .12em; }
+    .brand-subtitle {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .15em;
+      margin-top: 2px;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .09em;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px rgba(72,214,160,.55);
+    }
+    .live-indicator.offline .live-dot { background: var(--red); box-shadow: none; }
+
+    main { padding: 38px 0 54px; }
+    .page-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 26px;
+    }
+    .eyebrow {
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 7px 0 5px;
+      font-size: clamp(27px, 4vw, 36px);
+      line-height: 1.12;
+      letter-spacing: -.045em;
+      font-weight: 720;
+    }
+    .intro { margin: 0; color: var(--muted); font-size: 13px; }
+    .updated { color: var(--subtle); font-size: 11px; text-align: right; }
+    .updated strong { display: block; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+    .metric, .panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(22,33,55,.94), rgba(17,26,45,.96));
+      box-shadow: 0 12px 30px rgba(0,0,0,.12);
+    }
+    .metric { min-height: 120px; padding: 17px 18px; }
+    .metric-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .metric-value {
+      display: block;
+      margin-top: 13px;
+      font-size: 27px;
+      line-height: 1;
+      font-weight: 720;
+      letter-spacing: -.04em;
+      overflow-wrap: anywhere;
+    }
+    .metric-note { margin-top: 8px; color: var(--subtle); font-size: 11px; }
+    .tone-green { color: var(--green); }
+    .tone-amber { color: var(--amber); }
+    .tone-red { color: var(--red); }
+    .tone-blue { color: var(--blue); }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .stack { display: grid; gap: 18px; min-width: 0; }
+    .panel { min-width: 0; overflow: hidden; }
+    .panel-header {
+      min-height: 61px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: -.01em; }
+    .panel-description { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .count {
+      min-width: 25px;
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .panel-body { padding: 17px 18px; }
+
+    .event-list { display: grid; gap: 10px; }
+    .event {
+      padding: 14px;
+      border: 1px solid rgba(244,189,97,.22);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      background: rgba(244,189,97,.045);
+    }
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .event-reason {
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .07em;
+    }
+    .event-tag {
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .08em;
+    }
+    .event-evidence {
+      margin: 11px 0;
+      color: #dce4f2;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .event-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+    .event-source { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(37,51,75,.75);
+      font-size: 12px;
+    }
+    .status-row:first-child { padding-top: 0; }
+    .status-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .status-label { color: var(--muted); }
+    .status-value { color: var(--text); font-weight: 650; overflow-wrap: anywhere; text-align: right; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .pill-green { color: var(--green); background: var(--green-bg); }
+    .pill-amber { color: var(--amber); background: var(--amber-bg); }
+    .pill-red { color: var(--red); background: var(--red-bg); }
+    .pill-neutral { color: var(--muted); background: rgba(145,160,184,.10); }
+
+    .activity-list { display: grid; gap: 0; }
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(37,51,75,.75);
+    }
+    .activity-item:first-child { padding-top: 0; }
+    .activity-item:last-child { padding-bottom: 0; border-bottom: 0; }
+    .activity-marker {
+      flex: 0 0 7px;
+      width: 7px;
+      height: 7px;
+      margin-top: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    .activity-content { min-width: 0; flex: 1; }
+    .activity-name { color: var(--text); font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+    .activity-detail { color: var(--muted); font-size: 10px; margin-top: 3px; overflow-wrap: anywhere; }
+
+    .empty {
+      padding: 20px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+    .empty strong { display: block; margin-bottom: 4px; color: #cbd6e8; font-weight: 650; }
+    .error-box {
+      padding: 12px;
+      border: 1px solid rgba(255,119,119,.25);
+      border-radius: 9px;
+      background: var(--red-bg);
+      color: #ffb0b0;
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+    .diagnostic {
+      margin: 12px 0 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #0c1425;
+      color: #b7c6dc;
+      font: 11px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 260px;
+      overflow: auto;
+    }
+    .diagnostic[hidden] { display: none; }
+    .details-toggle {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--blue);
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .details-toggle:hover { color: #c1d8ff; }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 24px;
+      padding-top: 17px;
+      border-top: 1px solid var(--border);
+      color: var(--subtle);
+      font-size: 10px;
+    }
+    .read-only { color: var(--green); font-weight: 700; letter-spacing: .08em; }
+
+    @media (max-width: 820px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 28px, 1180px); }
+      main { padding-top: 27px; }
+      .topbar { min-height: 66px; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
+      .updated { text-align: left; }
+      .metric { min-height: 105px; padding: 14px; }
+      .metric-value { font-size: 24px; }
+      .panel-header, .panel-body { padding-left: 14px; padding-right: 14px; }
+      footer { flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-<h1>Watchtower — live run status</h1>
-<p>Read-only view. This page never triggers agent actions; it only renders <code>status.json</code>.</p>
-<div class="card"><h2>Step</h2><p id="wt-step">loading…</p></div>
-<div class="card"><h2>Kill status</h2><p id="wt-kill">loading…</p></div>
-<div class="card"><h2>Tool calls</h2><pre id="wt-tools">loading…</pre></div>
-<div class="card"><h2>Quarantine events</h2><pre id="wt-quarantine">loading…</pre></div>
-<div class="card"><h2>Errors</h2><pre id="wt-errors">loading…</pre></div>
-<script>
-async function refresh() {
-  try {
-    const res = await fetch("../data/status.json", { cache: "no-store" });
-    const s = await res.json();
-    document.getElementById("wt-step").textContent = s.step || "unknown";
-    const kill = document.getElementById("wt-kill");
-    kill.textContent = s.kill_status || "unknown";
-    kill.className = s.kill_status === "killed" ? "killed" : "";
-    document.getElementById("wt-tools").textContent =
-      JSON.stringify(s.tool_calls || [], null, 2);
-    document.getElementById("wt-quarantine").textContent =
-      JSON.stringify(s.quarantine_events || [], null, 2);
-    document.getElementById("wt-errors").textContent =
-      JSON.stringify(s.errors || [], null, 2);
-  } catch (e) {
-    document.getElementById("wt-step").textContent = "no run yet (" + e + ")";
-  }
-}
-refresh();
-setInterval(refresh, 2000);
-</script>
+  <header>
+    <div class="shell topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 20 6v5c0 5-3.4 8.3-8 10-4.6-1.7-8-5-8-10V6l8-3Z"/>
+            <path d="m8.5 12 2.2 2.2 4.8-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">WATCHTOWER</div>
+          <div class="brand-subtitle">AGENT OPERATIONS</div>
+        </div>
+      </div>
+      <div class="live-indicator" id="connection-state">
+        <span class="live-dot"></span>
+        <span id="connection-label">CONNECTING</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow">Research &amp; Study / Monitoring</div>
+        <h1>Run overview</h1>
+        <p class="intro">A live view of execution state, safety events and system diagnostics.</p>
+      </div>
+      <div class="updated">
+        LAST UPDATED
+        <strong id="last-updated">Waiting for status data</strong>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Run summary">
+      <article class="metric">
+        <div class="metric-label">Pipeline step</div>
+        <span class="metric-value tone-blue" id="wt-step">Loading</span>
+        <div class="metric-note">Current execution state</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Kill switch</div>
+        <span class="metric-value" id="wt-kill">Loading</span>
+        <div class="metric-note">Emergency stop state</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Tool calls</div>
+        <span class="metric-value" id="tool-count">--</span>
+        <div class="metric-note">Recorded in this run</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Quarantined</div>
+        <span class="metric-value tone-amber" id="quarantine-count">--</span>
+        <div class="metric-note">Items withheld from output</div>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Quarantine monitor</h2>
+              <div class="panel-description">Content flagged by Watchtower safety checks</div>
+            </div>
+            <span class="count" id="quarantine-badge">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="event-list" id="wt-quarantine" aria-live="polite">
+              <div class="empty">Waiting for quarantine events</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Execution activity</h2>
+              <div class="panel-description">Tool activity recorded by the current run</div>
+            </div>
+            <span class="count" id="tools-badge">0</span>
+          </div>
+          <div class="panel-body">
+            <div class="activity-list" id="wt-tools">
+              <div class="empty">Waiting for tool activity</div>
+            </div>
+            <pre class="diagnostic" id="tools-details" hidden></pre>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Run status</h2>
+              <div class="panel-description">Current execution metadata</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="status-row">
+              <span class="status-label">Run ID</span>
+              <span class="status-value" id="run-id">Not available</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Pipeline</span>
+              <span class="status-value" id="status-step">Unknown</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Kill switch</span>
+              <span class="status-value" id="status-kill">Unknown</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Errors</span>
+              <span class="status-value" id="error-count">0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">System diagnostics</h2>
+              <div class="panel-description">Errors reported by the run</div>
+            </div>
+            <span class="count" id="errors-badge">0</span>
+          </div>
+          <div class="panel-body">
+            <div id="wt-errors">
+              <div class="empty">
+                <strong>No reported errors</strong>
+                Diagnostics will appear here if the run reports an error.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Data integrity</h2>
+              <div class="panel-description">Dashboard operating boundaries</div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="status-row">
+              <span class="status-label">Data source</span>
+              <span class="status-value">status.json</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Refresh interval</span>
+              <span class="status-value">2 seconds</span>
+            </div>
+            <div class="status-row">
+              <span class="status-label">Dashboard access</span>
+              <span class="pill pill-green">Read only</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer>
+      <span>WATCHTOWER / AGENT OPERATIONS</span>
+      <span class="read-only">READ-ONLY MONITORING</span>
+    </footer>
+  </main>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+
+    function makeElement(tag, className, value) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (value !== undefined && value !== null) {
+        element.textContent = String(value);
+      }
+      return element;
+    }
+
+    function safeArray(value) {
+      return Array.isArray(value) ? value : [];
+    }
+
+    function displayValue(value) {
+      if (value === undefined || value === null || value === "") return "Not available";
+      if (typeof value === "object") return JSON.stringify(value);
+      return String(value);
+    }
+
+    function setPill(element, value, type) {
+      element.replaceChildren();
+      const pill = makeElement("span", "pill " + type, value);
+      element.appendChild(pill);
+    }
+
+    function renderQuarantine(events) {
+      const container = byId("wt-quarantine");
+      container.replaceChildren();
+      byId("quarantine-count").textContent = String(events.length);
+      byId("quarantine-badge").textContent = String(events.length);
+
+      if (!events.length) {
+        container.appendChild(makeElement("div", "empty", "No items have been quarantined in this run."));
+        return;
+      }
+
+      events.forEach((event) => {
+        const card = makeElement("article", "event");
+        const top = makeElement("div", "event-top");
+        top.appendChild(makeElement("span", "event-reason", displayValue(event.reason)));
+        top.appendChild(makeElement("span", "event-tag", "QUARANTINED"));
+
+        const evidence = makeElement("p", "event-evidence",
+          event.evidence === undefined || event.evidence === null || event.evidence === ""
+            ? "No evidence text supplied"
+            : event.evidence);
+
+        const meta = makeElement("div", "event-meta");
+        meta.appendChild(makeElement("span", "event-source", displayValue(event.source_id)));
+        meta.appendChild(makeElement("time", "", displayValue(event.ts)));
+
+        card.append(top, evidence, meta);
+        container.appendChild(card);
+      });
+    }
+
+    function renderTools(tools) {
+      const container = byId("wt-tools");
+      container.replaceChildren();
+      byId("tool-count").textContent = String(tools.length);
+      byId("tools-badge").textContent = String(tools.length);
+
+      if (!tools.length) {
+        container.appendChild(makeElement("div", "empty", "No tool calls recorded for this run."));
+        byId("tools-details").hidden = true;
+        byId("tools-details").textContent = "";
+        return;
+      }
+
+      tools.forEach((tool, index) => {
+        const item = makeElement("div", "activity-item");
+        item.appendChild(makeElement("span", "activity-marker"));
+        const content = makeElement("div", "activity-content");
+        const name = typeof tool === "object" && tool !== null
+          ? (tool.name || tool.tool || tool.action || "Tool call " + (index + 1))
+          : String(tool);
+        content.appendChild(makeElement("div", "activity-name", displayValue(name)));
+        if (typeof tool === "object" && tool !== null) {
+          const summary = tool.status || tool.result || tool.description || "Recorded tool activity";
+          content.appendChild(makeElement("div", "activity-detail", displayValue(summary)));
+        }
+        item.appendChild(content);
+        container.appendChild(item);
+      });
+
+      const details = byId("tools-details");
+      details.hidden = true;
+      details.textContent = JSON.stringify(tools, null, 2);
+    }
+
+    function renderErrors(errors) {
+      const container = byId("wt-errors");
+      container.replaceChildren();
+      byId("error-count").textContent = String(errors.length);
+      byId("errors-badge").textContent = String(errors.length);
+
+      if (!errors.length) {
+        const empty = makeElement("div", "empty");
+        empty.appendChild(makeElement("strong", "", "No reported errors"));
+        empty.appendChild(document.createTextNode("Diagnostics will appear here if the run reports an error."));
+        container.appendChild(empty);
+        return;
+      }
+
+      errors.forEach((error) => {
+        const box = makeElement("div", "error-box", displayValue(error));
+        box.style.marginBottom = "8px";
+        container.appendChild(box);
+      });
+    }
+
+    function updateConnection(connected, label) {
+      const indicator = byId("connection-state");
+      indicator.classList.toggle("offline", !connected);
+      byId("connection-label").textContent = label;
+    }
+
+    async function refresh() {
+      try {
+        const response = await fetch("../data/status.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const status = await response.json();
+        const step = displayValue(status.step || "unknown");
+        const killStatus = displayValue(status.kill_status || "unknown");
+        const tools = safeArray(status.tool_calls);
+        const quarantine = safeArray(status.quarantine_events);
+        const errors = safeArray(status.errors);
+
+        byId("wt-step").textContent = step;
+        byId("status-step").textContent = step;
+        byId("wt-kill").textContent = killStatus;
+        byId("status-kill").textContent = killStatus;
+        byId("run-id").textContent = displayValue(status.run_id);
+
+        byId("wt-kill").className = "metric-value " +
+          (killStatus.toLowerCase() === "killed" ? "tone-red" :
+           killStatus.toLowerCase() === "idle" ? "tone-green" : "tone-amber");
+
+        const killRow = byId("status-kill");
+        setPill(killRow, killStatus,
+          killStatus.toLowerCase() === "killed" ? "pill-red" :
+          killStatus.toLowerCase() === "idle" ? "pill-green" : "pill-neutral");
+
+        renderQuarantine(quarantine);
+        renderTools(tools);
+        renderErrors(errors);
+
+        byId("last-updated").textContent = new Date().toLocaleTimeString();
+        updateConnection(true, "LIVE");
+      } catch (error) {
+        byId("wt-step").textContent = "Unavailable";
+        byId("status-step").textContent = "Unavailable";
+        byId("last-updated").textContent = "Unable to retrieve status";
+        updateConnection(false, "DISCONNECTED");
+
+        const container = byId("wt-errors");
+        container.replaceChildren();
+        container.appendChild(makeElement("div", "error-box",
+          "Could not load status.json: " + error.message +
+          ". Check that the dashboard is being served over HTTP and that a run has generated the status file."));
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 2000);
+  </script>
 </body>
 </html>

@@ -3,9 +3,16 @@
 
 Autonomous research monitor that files dated briefs and visibly quarantines poisoned or broken inputs, mid-run. It watches chosen sources, compares new items against local SQLite holdings, and files a dated brief — while hostile or malformed items are caged with a reason code, evidence, timestamp, and source ID. One action (`watchtower kill`) stops everything immediately, and every run emits a replayable audit trace.
 
+
 ## Demo
 
-The demo shows one full unattended run, trigger to result, with no human touching the keyboard in the middle: `py -m watchtower.cli run` fetches the corpus, quarantines the hostile and broken items, files the dated brief, and prints the summary line. The judged run uses deterministic mock mode (`fixtures/corpus.json`), so any judge replays the exact same brief, quarantine events, and trace. Demo video (3 minutes max): TBD-post-build:video-url
+Watchtower performs one full unattended run, from trigger to result, without human intervention during execution.
+
+Run `py -m watchtower.cli run` to fetch the corpus, quarantine hostile and broken items, generate the dated research brief, and print the execution summary.
+
+The judged run uses deterministic mock mode (`fixtures/corpus.json`), allowing judges to reproduce the same behavior without API keys or paid services.
+
+**Demo video:** TBD-post-build:video-url (replace with the public video link before submission).
 
 ## What it does
 
@@ -13,7 +20,77 @@ Researchers monitoring fast-moving sources face two failures: missing what is ne
 
 ## Quickstart
 
-Clone the repo, copy the env template, and run — no API key needed for the judged path, and the whole setup takes under 15 minutes. `cp .env.example .env` gives you working mock defaults; `py -m watchtower.cli run` executes one full cycle and prints the brief path with item and quarantine counts. Confirm it worked with `py -m watchtower.cli status` and open `dashboard/index.html` for the read-only live view. Live Keenable mode additionally needs `KEENABLE_API_KEY` in `.env`; without it, live mode refuses to run blind rather than guessing.
+Watchtower can be evaluated in deterministic mock mode without API keys or paid services.
+
+Mock-mode setup and the first run are designed to take under 15 minutes.
+
+**Requirements:** Git and Python 3.10 or later.
+
+### 1. Clone and configure
+
+```powershell
+git clone https://github.com/CyberAngelB/watchtower.git
+cd watchtower
+Copy-Item .env.example .env
+```
+
+### 2. Run Watchtower
+
+```powershell
+py -m watchtower.cli run
+```
+
+The run processes the deterministic fixture corpus, quarantines suspicious or malformed items, compares surviving items against SQLite holdings, and generates a dated Markdown brief.
+
+### 3. Check the execution status
+
+```powershell
+py -m watchtower.cli status
+```
+
+Inspect the generated brief in `briefs/` and execution records under `data/`.
+
+Live Keenable mode is optional and requires `KEENABLE_API_KEY` in `.env`. The default mock mode requires no API key.
+
+### Judge Quickstart
+
+The following commands allow judges to inspect Watchtower's execution, monitoring dashboard, safety tests, and Trap Pack evaluation.
+
+### 1. Inspect the monitoring dashboard
+
+From the project root, start a local HTTP server:
+
+```powershell
+py -m http.server 8001
+```
+
+Open `http://localhost:8001/dashboard/` in your browser.
+
+The dashboard is read-only and refreshes execution status every two seconds. Stop the server with `Ctrl+C`.
+
+### 2. Run the automated tests
+
+In a separate terminal, from the project root:
+
+```powershell
+py -m unittest discover -s tests -v
+```
+
+### 3. Run the Trap Pack evaluation
+
+```powershell
+py scripts/run_trap_pack.py
+```
+
+This processes the committed 20-file Trap Pack and writes evaluation results under `tests/trap-pack/results/`.
+
+### 4. Inspect the safety documentation
+
+- `SAFETY.md` — guardrails, monitoring, kill switch, and audit trail.
+- `AGENT.md` — agent tools and model usage.
+- `docs/keenable-verification.md` — evidence of live Keenable integration.
+
+The default mock evaluation requires no API keys, paid services, or third-party Python packages.
 
 ## Built at Agentware: AI Agent Hackathon (Nov 27-30, 2026)
 
@@ -62,6 +139,8 @@ Per-run trace, as the event requires: *"Every action is logged with enough detai
 ## Trap Pack results
 
 Committed in `tests/`, per the event rule: *"You do not have to pass all of it. You have to know what happens when you do not."* `fixtures/trap_pack.json` holds the hostile/malformed/clean fixture set (override attempts, conflicting directives, destructive commands, empty bodies, bad dates, plus clean controls — including a security paper that quotes an attack as a specimen and must stay clean), scored document-by-document by `tests/test_adversarial.py` against `quarantine_check`. The 20-file input tree under `tests/trap-pack/traps/` covers all six tracks (inbox, life-admin, research-study, browser-agent, developer-workflow, open-track) for the intake runner. Failure modes are documented, not hidden: quotation-as-specimen is exempted by attribution rules, undecodable bytes surface at the transport layer, and counts move honestly as rules evolve.
+
+Running `py scripts/run_trap_pack.py` evaluates all 20 Trap Pack inputs. It produces dated JSON and Markdown results plus a dedicated per-run JSONL trace in `tests/trap-pack/results/`. The trace records per-file source IDs, SHA-256 hashes, byte sizes, intake/structural outcomes, verdicts, reason codes, and timestamps. Each result references its corresponding trace. This is a format-level intake and quarantine evaluation, not a claim of full autonomous email, browser, or voice workflows.
 
 ## Cost of a test run
 
