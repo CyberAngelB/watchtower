@@ -12,7 +12,7 @@ Run `py -m watchtower.cli run` to fetch the corpus, quarantine hostile and broke
 
 The judged run uses deterministic mock mode (`fixtures/corpus.json`), allowing judges to reproduce the same behavior without API keys or paid services.
 
-**Demo video:** TBD-post-build:video-url (replace with the public video link before submission).
+**Demo video:** https://youtu.be/xM_uTn83Irk
 
 ## What it does
 
